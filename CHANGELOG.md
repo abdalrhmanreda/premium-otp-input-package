@@ -1,3 +1,9 @@
+## 0.0.4
+
+* Add comprehensive public API documentation comments (`///`) to enums, classes, constructor, and fields.
+* Create a feature-rich, interactive `example/` project showing all dynamic states, customization features, and transitions.
+* Clean up static analysis warnings (e.g. redundant const warnings) and update deprecated methods in the example app to modern specs.
+
 ## 0.0.3
 
 * Update README.md preview image syntax to use standard Markdown with absolute raw GitHub URLs.
