@@ -33,7 +33,7 @@ void main() {
             loadingBorderStrokeWidth: 3.0,
             emptyDotColor: Colors.grey,
             emptyDotSize: 8.0,
-            textStyle: const TextStyle(fontSize: 20, color: Colors.amber),
+            textStyle: TextStyle(fontSize: 20, color: Colors.amber),
             successCheckmarkColor: Colors.black,
             successCheckmarkSize: 40.0,
           ),

@@ -1,12 +1,24 @@
 import 'package:flutter/material.dart';
 
+/// An animated checkmark widget that draws a circle and a checkmark inside it
+/// with customizable duration, size, strokeWidth, and callback on complete.
 class AnimatedCheckmark extends StatefulWidget {
+  /// The size (width and height) of the checkmark widget.
   final double size;
+
+  /// The color of the checkmark drawing and its outer circle.
   final Color color;
+
+  /// The stroke width of the drawing lines.
   final double strokeWidth;
+
+  /// The duration of the entire checkmark animation.
   final Duration duration;
+
+  /// Optional callback triggered when the drawing animation completes.
   final VoidCallback? onCompleted;
 
+  /// Creates an [AnimatedCheckmark] widget.
   const AnimatedCheckmark({
     super.key,
     this.size = 60.0,

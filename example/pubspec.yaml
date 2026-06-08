@@ -1,0 +1,19 @@
+name: premium_otp_input_example
+description: An interactive demonstration of the premium_otp_input package.
+publish_to: 'none'
+
+environment:
+  sdk: ^3.11.4
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  premium_otp_input:
+    path: ../
+  google_fonts: ^8.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

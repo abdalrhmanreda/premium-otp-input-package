@@ -4,52 +4,127 @@ import 'package:google_fonts/google_fonts.dart';
 import 'animated_checkmark.dart';
 import 'border_loading_painter.dart';
 
+/// Animation style applied to character entry.
 enum OtpEntryAnimationStyle {
+  /// Entry characters scale up when inputted.
   scale,
+
+  /// Entry characters fade in when inputted.
   fade,
+
+  /// Entry characters slide up and fade in when inputted.
   slide,
+
+  /// No animation is applied to character entry.
   none,
 }
 
+/// Animation style applied when transitions to the success checkmark state.
 enum OtpSuccessAnimationStyle {
+  /// The success checkmark container bounces in.
   bounce,
+
+  /// The success checkmark container scales up and fades in.
   scale,
+
+  /// The success checkmark container fades in.
   fade,
+
+  /// No animation is applied to the success checkmark transition.
   none,
 }
 
+/// A highly customizable, beautiful, and interactive OTP (One-Time Password)
+/// and PIN entry widget for Flutter.
+///
+/// It features rich visual aesthetics, micro-animations, verification loaders,
+/// error/success states, and optional security (obscure text) masking.
 class PremiumOtpInput extends StatefulWidget {
+  /// The number of OTP/PIN input boxes (digits).
   final int length;
+
+  /// Callback triggered whenever the entered text changes.
   final ValueChanged<String>? onChanged;
+
+  /// Callback triggered when all input boxes are filled.
   final ValueChanged<String>? onCompleted;
+
+  /// Switches the widget to a completed success checkmark state with an animation.
   final bool isSuccess;
+
+  /// Highlights the input boxes with the [errorColor] border.
   final bool isError;
+
+  /// Triggers the active loading border progress indicator during verification.
   final bool isVerifying;
+
+  /// Optional text controller to manage the input text.
   final TextEditingController? controller;
+
+  /// Optional focus node to manage keyboard focus.
   final FocusNode? focusNode;
 
-  // Customization parameters
+  /// The height of each individual digit box.
   final double boxHeight;
+
+  /// The spacing gap between digit boxes.
   final double spacing;
+
+  /// The border radius of each digit box.
   final double borderRadius;
+
+  /// The border color when a box is unfocused.
   final Color defaultBorderColor;
+
+  /// The border color when a box is focused.
   final Color activeBorderColor;
+
+  /// The border color when [isError] is true.
   final Color errorColor;
+
+  /// The border color when [isSuccess] is true.
   final Color successColor;
+
+  /// The background fill color of the digit boxes.
   final Color boxBackgroundColor;
+
+  /// The color of the rotating border progress loader during verification.
   final Color loadingBorderColor;
+
+  /// The stroke width of the loading border progress loader.
   final double loadingBorderStrokeWidth;
+
+  /// The color of the placeholder dot for empty digits.
   final Color emptyDotColor;
+
+  /// The diameter of the placeholder empty dot.
   final double emptyDotSize;
+
+  /// The text style for the entered digits. Defaults to Outfit Bold.
   final TextStyle? textStyle;
+
+  /// The color of the checkmark in the success state.
   final Color successCheckmarkColor;
+
+  /// The size of the checkmark in the success state.
   final double successCheckmarkSize;
+
+  /// The animation style to use when entering a character.
   final OtpEntryAnimationStyle entryAnimationStyle;
+
+  /// The animation style to use for the success state transition.
   final OtpSuccessAnimationStyle successAnimationStyle;
+
+  /// Whether to animate the active border sliding highlight and scale active boxes.
   final bool animateActiveBorder;
+
+  /// Whether to obscure the entered characters (e.g. PIN mode).
   final bool obscureText;
+
+  /// The character used to mask the input when [obscureText] is true.
   final String obscuringCharacter;
 
+  /// Creates a [PremiumOtpInput] widget.
   const PremiumOtpInput({
     super.key,
     this.length = 6,

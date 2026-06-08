@@ -1,11 +1,21 @@
 import 'package:flutter/material.dart';
 
+/// A custom painter that draws a rotating/progress border segment on a rounded rectangle.
+/// It is used to show a loading/verification indicator state around an OTP box.
 class BorderLoadingPainter extends CustomPainter {
-  final double rotationValue; // 0.0 to 1.0
+  /// The current rotation progress value, ranging from 0.0 to 1.0.
+  final double rotationValue;
+
+  /// The color of the rotating border segment.
   final Color color;
+
+  /// The stroke width of the border segment.
   final double strokeWidth;
+
+  /// The border radius of the rounded rectangle.
   final double borderRadius;
 
+  /// Creates a [BorderLoadingPainter] with the specified properties.
   BorderLoadingPainter({
     required this.rotationValue,
     required this.color,
