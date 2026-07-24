@@ -14,12 +14,44 @@ A highly customizable, beautiful, and interactive OTP (One-Time Password) / PIN 
 
 ## Preview
 
+### Standard Style
 | Empty State | Input State | Obscured (Dot) | Obscured (Star) | Obscured (Heart) |
 | :---: | :---: | :---: | :---: | :---: |
 | ![Empty State](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/screenshot_empty.png) | ![Input State](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/screenshot_normal_text.png) | ![Obscured Dot](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/screenshot_obscured_dot.png) | ![Obscured Star](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/screenshot_obscured_star.png) | ![Obscured Heart](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/screenshot_obscured_heart.png) |
 
+### Liquid Animation
+| Empty State | Input State | Error State | Success State |
+| :---: | :---: | :---: | :---: |
+| ![Liquid Empty](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/liqued_empty.png) | ![Liquid Input](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/liqued_input.png) | ![Liquid Error](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/loiqued_error.png) | ![Liquid Success](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/liqued_success.png) |
+
+### Motion Animation
+| Empty State | Loading State | Success State |
+| :---: | :---: | :---: |
+| ![Motion Empty](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/motion_empty.png) | ![Motion Loading](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/motion_loading.png) | ![Motion Success](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/motion_success.png) |
+
+## Available Styles Explained
+
+### 1. Standard (`PremiumOtpInput`)
+The classic, highly customizable OTP input. Perfect for clean and minimal designs.
+- **Secure PIN Entry**: Supports obscuring text with custom characters (dots, stars, hearts, etc.).
+- **Micro-Animations**: Smooth focus transitions (scale/slide) and digit entry effects (fade/scale).
+- **Dynamic States**: Easily toggle between default, active, loading, error, and success borders.
+
+### 2. Liquid (`LiquidOtpVerificationView`)
+A playful and organic style where the input boxes dynamically fill up with water-like waves as the user types.
+- **Wave Physics**: Real-time animated liquid waves fill each box.
+- **State Colors**: The liquid turns into a red wave for error states and a green wave for success states.
+- **Highly Engaging**: Creates a fun, interactive, and modern user experience.
+
+### 3. Motion (`MotionOtpVerificationView`)
+An elegant, Instagram-style motion choreography designed to wow the user.
+- **Scattered Orbit (Loading)**: When verifying, the input boxes physically scatter out of their row and form a spinning, orbiting circle.
+- **Glowing Finale (Success)**: Upon success, the boxes collapse into a single center box, surrounded by a softly glowing and pulsing success ring with a checkmark.
+- **Premium Feel**: Ideal for apps that want to turn the boring "verification waiting time" into a delightful animation.
+
 ## Features
 
+- **Three Distinct Styles**: Choose between the Standard `PremiumOtpInput`, the playful `LiquidOtpVerificationView`, or the elegant `MotionOtpVerificationView`.
 - **Rich Micro-Animations**: Smooth scale/fade/slide transitions on digit entry, active cursor border highlight, and box focus scaling.
 - **Customizable Animation Styles**:
   - Choose between `scale`, `fade`, `slide`, or `none` for digit entry.
@@ -44,7 +76,9 @@ dependencies:
 
 ## Usage
 
-Here is a quick example showing the options in action, including customizable animations and obscuring text:
+Here are quick examples showing the options in action. The package provides 3 main widgets: `PremiumOtpInput`, `LiquidOtpVerificationView`, and `MotionOtpVerificationView`.
+
+### 1. Standard Premium OTP Input
 
 ```dart
 import 'package:flutter/material.dart';
@@ -123,6 +157,48 @@ class _OtpScreenState extends State<OtpScreen> {
     );
   }
 }
+```
+
+### 2. Liquid Animation Verification View
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:premium_otp_input/premium_otp_input.dart';
+
+// Inside your build method:
+LiquidOtpVerificationView(
+  length: 4,
+  isVerifying: _isVerifying,
+  isSuccess: _isSuccess,
+  isError: _isError,
+  onCompleted: (value) {
+    // Trigger verification
+  },
+  onResend: () {
+    // Handle OTP resend
+  },
+)
+```
+
+### 3. Motion Animation Verification View
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:premium_otp_input/premium_otp_input.dart';
+
+// Inside your build method:
+MotionOtpVerificationView(
+  length: 4,
+  isVerifying: _isVerifying,
+  isSuccess: _isSuccess,
+  isError: _isError,
+  onCompleted: (value) {
+    // Trigger verification
+  },
+  onResend: () {
+    // Handle OTP resend
+  },
+)
 ```
 
 ---
