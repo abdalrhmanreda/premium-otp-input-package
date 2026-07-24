@@ -1,3 +1,9 @@
+## 0.1.0
+
+* **New Feature**: Added `LiquidOtpVerificationView` with dynamic water-wave fill animations for a playful experience.
+* **New Feature**: Added `MotionOtpVerificationView` featuring an elegant, Instagram-style scattered-orbit loading choreography and pulsing success ring.
+* **Documentation**: Massively updated README with new visual previews, usage examples, and detailed explanations of the 3 available styles.
+
 ## 0.0.4
 
 * Add comprehensive public API documentation comments (`///`) to enums, classes, constructor, and fields.
