@@ -68,8 +68,7 @@ Add the package dependency to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  premium_otp_input:
-    path: ../premium_otp_input # Use local path or package name when published
+  premium_otp_input: ^0.1.0
 ```
 
 ---
