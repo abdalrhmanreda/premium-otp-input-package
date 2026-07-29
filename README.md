@@ -17,17 +17,22 @@ A highly customizable, beautiful, and interactive OTP (One-Time Password) / PIN 
 ### Standard Style
 | Empty State | Input State | Obscured (Dot) | Obscured (Star) | Obscured (Heart) |
 | :---: | :---: | :---: | :---: | :---: |
-| ![Empty State](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/screenshot_empty.png) | ![Input State](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/screenshot_normal_text.png) | ![Obscured Dot](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/screenshot_obscured_dot.png) | ![Obscured Star](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/screenshot_obscured_star.png) | ![Obscured Heart](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/screenshot_obscured_heart.png) |
+| ![Empty State](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/screenshot_empty.png) | ![Input State](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/screenshot_normal_text.png) | ![Obscured Dot](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/screenshot_obscured_dot.png) | ![Obscured Star](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/screenshot_obscured_star.png) | ![Obscured Heart](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/screenshot_obscured_heart.png) |
 
 ### Liquid Animation
 | Empty State | Input State | Error State | Success State |
 | :---: | :---: | :---: | :---: |
-| ![Liquid Empty](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/liqued_empty.png) | ![Liquid Input](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/liqued_input.png) | ![Liquid Error](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/loiqued_error.png) | ![Liquid Success](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/liqued_success.png) |
+| ![Liquid Empty](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/liqued_empty.png) | ![Liquid Input](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/liqued_input.png) | ![Liquid Error](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/loiqued_error.png) | ![Liquid Success](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/liqued_success.png) |
 
 ### Motion Animation
 | Empty State | Loading State | Success State |
 | :---: | :---: | :---: |
-| ![Motion Empty](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/motion_empty.png) | ![Motion Loading](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/motion_loading.png) | ![Motion Success](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/motion_success.png) |
+| ![Motion Empty](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/motion_empty.png) | ![Motion Loading](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/motion_loading.png) | ![Motion Success](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/motion_success.png) |
+
+### Lightning Animation
+| Empty State | Input State | Loading State | Error State | Success State |
+| :---: | :---: | :---: | :---: | :---: |
+| ![Lightning Empty](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/lightning_empty.png) | ![Lightning Input](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/lightning_input.png) | ![Lightning Loading](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/lightning_loading.png) | ![Lightning Error](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/lightning_error.png) | ![Lightning Success](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/lightning_success.png) |
 
 ## Available Styles Explained
 
