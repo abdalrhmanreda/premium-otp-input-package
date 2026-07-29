@@ -1,5 +1,5 @@
-name: flux_otp_example
-description: An interactive demonstration of the flux_otp package.
+name: premium_otp_input_example
+description: An interactive demonstration of the premium_otp_input package.
 publish_to: 'none'
 
 environment:
@@ -9,7 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flux_otp:
+  premium_otp_input:
     path: ../
   google_fonts: ^8.1.0
 

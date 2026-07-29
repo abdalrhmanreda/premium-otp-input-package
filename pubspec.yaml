@@ -1,7 +1,7 @@
-name: flux_otp
-description: A highly customizable, beautiful, and interactive OTP and PIN entry package for Flutter featuring Lightning, Liquid, and Motion animations.
+name: premium_otp_input
+description: A highly customizable, beautiful, and interactive OTP and PIN entry widget for Flutter featuring Lightning, Liquid, and Motion animations.
 version: 0.2.0
-homepage: https://github.com/abdalrhmanreda/flux-otp-package
+homepage: https://github.com/abdalrhmanreda/premium-otp-input-package
 
 environment:
   sdk: ^3.11.4

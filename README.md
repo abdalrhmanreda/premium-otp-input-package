@@ -1,6 +1,6 @@
-# Flux OTP
+# Premium OTP Input
 
-A highly customizable, beautiful, and interactive OTP (One-Time Password) / PIN entry package for Flutter featuring Lightning electric glow, Liquid water physics, and Motion animations.
+A highly customizable, beautiful, and interactive OTP (One-Time Password) / PIN entry widget for Flutter featuring Lightning electric glow, Liquid water physics, and Motion animations.
 
 ## 🎬 Demo
 
@@ -74,7 +74,7 @@ Add the package dependency to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  flux_otp: ^0.2.0
+  premium_otp_input: ^0.2.0
 ```
 
 ---
@@ -87,7 +87,7 @@ Here are quick examples showing the options in action. The package provides 4 ma
 
 ```dart
 import 'package:flutter/material.dart';
-import 'package:flux_otp/flux_otp.dart';
+import 'package:premium_otp_input/premium_otp_input.dart';
 
 class OtpScreen extends StatefulWidget {
   const OtpScreen({super.key});
@@ -168,7 +168,7 @@ class _OtpScreenState extends State<OtpScreen> {
 
 ```dart
 import 'package:flutter/material.dart';
-import 'package:flux_otp/flux_otp.dart';
+import 'package:premium_otp_input/premium_otp_input.dart';
 
 // Inside your build method:
 LiquidOtpVerificationView(
@@ -189,7 +189,7 @@ LiquidOtpVerificationView(
 
 ```dart
 import 'package:flutter/material.dart';
-import 'package:flux_otp/flux_otp.dart';
+import 'package:premium_otp_input/premium_otp_input.dart';
 
 // Inside your build method:
 MotionOtpVerificationView(
@@ -210,7 +210,7 @@ MotionOtpVerificationView(
 
 ```dart
 import 'package:flutter/material.dart';
-import 'package:flux_otp/flux_otp.dart';
+import 'package:premium_otp_input/premium_otp_input.dart';
 
 // Inside your build method:
 LightningOtpVerificationView(

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flux_otp/flux_otp.dart';
+import 'package:premium_otp_input/premium_otp_input.dart';
 
 void main() {
   runApp(const MyApp());

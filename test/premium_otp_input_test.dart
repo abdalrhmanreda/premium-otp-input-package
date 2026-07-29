@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flux_otp/flux_otp.dart';
+import 'package:premium_otp_input/premium_otp_input.dart';
 
 void main() {
   testWidgets('PremiumOtpInput can be created with default parameters', (WidgetTester tester) async {

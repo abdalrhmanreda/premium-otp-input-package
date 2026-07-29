@@ -99,13 +99,6 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
-  flux_otp:
-    dependency: "direct main"
-    description:
-      path: ".."
-      relative: true
-    source: path
-    version: "0.2.0"
   google_fonts:
     dependency: "direct main"
     description:
@@ -306,6 +299,13 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "2.1.8"
+  premium_otp_input:
+    dependency: "direct main"
+    description:
+      path: ".."
+      relative: true
+    source: path
+    version: "0.2.0"
   pub_semver:
     dependency: transitive
     description:
