@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:premium_otp_input/premium_otp_input.dart';
+import 'package:flux_otp/flux_otp.dart';
 
 void main() {
   setUpAll(() {

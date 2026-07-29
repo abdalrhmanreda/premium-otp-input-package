@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:premium_otp_input/premium_otp_input.dart';
+import 'package:flux_otp/flux_otp.dart';
 
 void main() {
   runApp(const MyApp());
@@ -36,7 +36,7 @@ class OtpDemoScreen extends StatefulWidget {
   State<OtpDemoScreen> createState() => _OtpDemoScreenState();
 }
 
-enum DemoStyle { standard, liquid, motion }
+enum DemoStyle { standard, liquid, motion, lightning }
 
 class _OtpDemoScreenState extends State<OtpDemoScreen> {
   final TextEditingController _otpController = TextEditingController();
@@ -48,7 +48,10 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
   final TextEditingController _motionOtpController = TextEditingController();
   final FocusNode _motionOtpFocusNode = FocusNode();
 
-  DemoStyle _currentStyle = DemoStyle.motion;
+  final TextEditingController _lightningOtpController = TextEditingController();
+  final FocusNode _lightningOtpFocusNode = FocusNode();
+
+  DemoStyle _currentStyle = DemoStyle.lightning;
   bool _isVerifying = false;
   bool _isSuccess = false;
   bool _isError = false;
@@ -156,6 +159,38 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
     }
   }
 
+  void _handleLightningOtpCompleted(String value) async {
+    setState(() {
+      _isVerifying = true;
+      _isError = false;
+    });
+
+    // Simulated network request while the spark runs around the boxes.
+    await Future.delayed(const Duration(milliseconds: 1500));
+
+    if (!mounted) return;
+
+    if (value == "4565") {
+      setState(() {
+        _isVerifying = false;
+        _isSuccess = true;
+      });
+    } else {
+      setState(() {
+        _isVerifying = false;
+        _isError = true;
+      });
+      // Automatically clear the error state after 2 seconds
+      await Future.delayed(const Duration(seconds: 2));
+      if (!mounted) return;
+      setState(() {
+        _isError = false;
+        _lightningOtpController.clear();
+        _lightningOtpFocusNode.requestFocus();
+      });
+    }
+  }
+
   void _reset() {
     setState(() {
       _isVerifying = false;
@@ -164,14 +199,44 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
       _otpController.clear();
       _liquidOtpController.clear();
       _motionOtpController.clear();
-      if (_currentStyle == DemoStyle.liquid) {
-        _liquidOtpFocusNode.requestFocus();
-      } else if (_currentStyle == DemoStyle.motion) {
-        _motionOtpFocusNode.requestFocus();
-      } else {
-        _otpFocusNode.requestFocus();
+      _lightningOtpController.clear();
+      switch (_currentStyle) {
+        case DemoStyle.liquid:
+          _liquidOtpFocusNode.requestFocus();
+        case DemoStyle.motion:
+          _motionOtpFocusNode.requestFocus();
+        case DemoStyle.lightning:
+          _lightningOtpFocusNode.requestFocus();
+        case DemoStyle.standard:
+          _otpFocusNode.requestFocus();
       }
     });
+  }
+
+  Widget _styleChip(DemoStyle style, String label) {
+    final selected = _currentStyle == style;
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _currentStyle = style;
+          _reset();
+        });
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFF4F6EF7) : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: selected ? Colors.white : const Color(0xFF475569),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -195,7 +260,7 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Style Selector (Toggle between Standard and Liquid Animation Styles)
+              // Style selector (Standard / Liquid / Motion / Lightning)
               Center(
                 child: Container(
                   padding: const EdgeInsets.all(4),
@@ -203,96 +268,15 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
                     color: const Color(0xFFE2E8F0),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                  child: Wrap(
+                    spacing: 4,
+                    runSpacing: 4,
+                    alignment: WrapAlignment.center,
                     children: [
-                      GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _currentStyle = DemoStyle.standard;
-                            _reset();
-                          });
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _currentStyle == DemoStyle.standard
-                                ? const Color(0xFF4F6EF7)
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            'Standard',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: _currentStyle == DemoStyle.standard
-                                  ? Colors.white
-                                  : const Color(0xFF475569),
-                            ),
-                          ),
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _currentStyle = DemoStyle.liquid;
-                            _reset();
-                          });
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _currentStyle == DemoStyle.liquid
-                                ? const Color(0xFF4F6EF7)
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            'Liquid',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: _currentStyle == DemoStyle.liquid
-                                  ? Colors.white
-                                  : const Color(0xFF475569),
-                            ),
-                          ),
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _currentStyle = DemoStyle.motion;
-                            _reset();
-                          });
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _currentStyle == DemoStyle.motion
-                                ? const Color(0xFF4F6EF7)
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            'Motion',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: _currentStyle == DemoStyle.motion
-                                  ? Colors.white
-                                  : const Color(0xFF475569),
-                            ),
-                          ),
-                        ),
-                      ),
+                      _styleChip(DemoStyle.standard, 'Standard'),
+                      _styleChip(DemoStyle.liquid, 'Liquid'),
+                      _styleChip(DemoStyle.motion, 'Motion'),
+                      _styleChip(DemoStyle.lightning, 'Lightning'),
                     ],
                   ),
                 ),
@@ -309,16 +293,19 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
                   child: Column(
                     children: [
                       Text(
-                        _currentStyle == DemoStyle.motion
-                            ? 'Premium Motion Animation'
-                            : _currentStyle == DemoStyle.liquid
-                            ? 'Liquid Motion Verification'
-                            : 'Interactive Demo App',
+                        switch (_currentStyle) {
+                          DemoStyle.motion => 'Premium Motion Animation',
+                          DemoStyle.liquid => 'Liquid Motion Verification',
+                          DemoStyle.lightning => 'Lightning Electric Flow',
+                          DemoStyle.standard => 'Interactive Demo App',
+                        },
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                           color: _currentStyle == DemoStyle.standard
                               ? const Color(0xFFF97316)
+                              : _currentStyle == DemoStyle.lightning
+                              ? const Color(0xFFF59E0B)
                               : const Color(0xFF4F6EF7),
                         ),
                       ),
@@ -332,6 +319,8 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
                             ? 'Verifying code...'
                             : _currentStyle == DemoStyle.standard
                             ? 'Enter "123456" for success, any other code for error.'
+                            : _currentStyle == DemoStyle.lightning
+                            ? 'Enter "4565" for success, any other code for error.'
                             : 'Enter "1234" for success, any other code for error.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -349,7 +338,25 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
               const SizedBox(height: 32),
 
               // 2. The OTP Input component
-              if (_currentStyle == DemoStyle.motion)
+              if (_currentStyle == DemoStyle.lightning)
+                LightningOtpVerificationView(
+                  length: 4,
+                  controller: _lightningOtpController,
+                  focusNode: _lightningOtpFocusNode,
+                  isSuccess: _isSuccess,
+                  isError: _isError,
+                  isVerifying: _isVerifying,
+                  onCompleted: _handleLightningOtpCompleted,
+                  onResend: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('OTP Resent successfully!'),
+                        backgroundColor: Color(0xFFF59E0B),
+                      ),
+                    );
+                  },
+                )
+              else if (_currentStyle == DemoStyle.motion)
                 MotionOtpVerificationView(
                   length: 4,
                   controller: _motionOtpController,

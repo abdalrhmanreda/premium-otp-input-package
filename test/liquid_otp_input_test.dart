@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:premium_otp_input/premium_otp_input.dart';
+import 'package:flux_otp/flux_otp.dart';
 
 void main() {
   testWidgets('LiquidOtpInput can be created with default length of 4', (WidgetTester tester) async {

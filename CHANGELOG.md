@@ -1,3 +1,9 @@
+## 0.2.0
+
+* **New Feature**: Added `LightningOtpVerificationView` and `LightningOtpInput` — an electric style where each entered digit ignites its box with a burning, flickering outline, bolts bridge adjacent filled boxes, a spark runs around the outlines while verifying, and the boxes merge into a single glowing verified box on success.
+* **New Feature**: Exposed the lightning painters (`LightningBorderPainter`, `LightningLinkPainter`, `LightningCheckPainter`) and `LightningOtpBox` / `LightningOtpLink` for custom layouts.
+* **Example**: Added a Lightning tab to the example app and reworked the style selector so it wraps on narrow screens.
+
 ## 0.1.0
 
 * **New Feature**: Added `LiquidOtpVerificationView` with dynamic water-wave fill animations for a playful experience.

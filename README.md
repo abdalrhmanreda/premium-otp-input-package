@@ -1,6 +1,6 @@
-# Premium OTP Input
+# Flux OTP
 
-A highly customizable, beautiful, and interactive OTP (One-Time Password) / PIN entry widget for Flutter. It features rich visual aesthetics, micro-animations, verification loaders, error/success states, and optional security (obscure text) masking.
+A highly customizable, beautiful, and interactive OTP (One-Time Password) / PIN entry package for Flutter featuring Lightning electric glow, Liquid water physics, and Motion animations.
 
 ## 🎬 Demo
 
@@ -17,17 +17,17 @@ A highly customizable, beautiful, and interactive OTP (One-Time Password) / PIN 
 ### Standard Style
 | Empty State | Input State | Obscured (Dot) | Obscured (Star) | Obscured (Heart) |
 | :---: | :---: | :---: | :---: | :---: |
-| ![Empty State](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/screenshot_empty.png) | ![Input State](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/screenshot_normal_text.png) | ![Obscured Dot](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/screenshot_obscured_dot.png) | ![Obscured Star](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/screenshot_obscured_star.png) | ![Obscured Heart](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/screenshot_obscured_heart.png) |
+| ![Empty State](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/screenshot_empty.png) | ![Input State](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/screenshot_normal_text.png) | ![Obscured Dot](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/screenshot_obscured_dot.png) | ![Obscured Star](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/screenshot_obscured_star.png) | ![Obscured Heart](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/screenshot_obscured_heart.png) |
 
 ### Liquid Animation
 | Empty State | Input State | Error State | Success State |
 | :---: | :---: | :---: | :---: |
-| ![Liquid Empty](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/liqued_empty.png) | ![Liquid Input](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/liqued_input.png) | ![Liquid Error](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/loiqued_error.png) | ![Liquid Success](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/liqued_success.png) |
+| ![Liquid Empty](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/liqued_empty.png) | ![Liquid Input](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/liqued_input.png) | ![Liquid Error](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/loiqued_error.png) | ![Liquid Success](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/liqued_success.png) |
 
 ### Motion Animation
 | Empty State | Loading State | Success State |
 | :---: | :---: | :---: |
-| ![Motion Empty](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/motion_empty.png) | ![Motion Loading](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/motion_loading.png) | ![Motion Success](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/motion_success.png) |
+| ![Motion Empty](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/motion_empty.png) | ![Motion Loading](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/motion_loading.png) | ![Motion Success](https://raw.githubusercontent.com/abdalrhmanreda/flux-otp-package/main/screenshots/motion_success.png) |
 
 ## Available Styles Explained
 
@@ -49,9 +49,15 @@ An elegant, Instagram-style motion choreography designed to wow the user.
 - **Glowing Finale (Success)**: Upon success, the boxes collapse into a single center box, surrounded by a softly glowing and pulsing success ring with a checkmark.
 - **Premium Feel**: Ideal for apps that want to turn the boring "verification waiting time" into a delightful animation.
 
+### 4. Lightning (`LightningOtpVerificationView`)
+An electric style where every digit ignites its box with a burning, flickering outline.
+- **Charged Boxes**: The outline of each filled box crawls and burns with a live discharge, and a bolt bridges every pair of adjacent filled boxes.
+- **Spark Loader**: While verifying, a bright spark runs around every box outline instead of a separate spinner.
+- **Merge Finale**: On success the charge surges, the boxes fly together and merge into a single green box with a glowing check mark that keeps pulsing.
+
 ## Features
 
-- **Three Distinct Styles**: Choose between the Standard `PremiumOtpInput`, the playful `LiquidOtpVerificationView`, or the elegant `MotionOtpVerificationView`.
+- **Four Distinct Styles**: Choose between the Standard `PremiumOtpInput`, the playful `LiquidOtpVerificationView`, the elegant `MotionOtpVerificationView`, or the electric `LightningOtpVerificationView`.
 - **Rich Micro-Animations**: Smooth scale/fade/slide transitions on digit entry, active cursor border highlight, and box focus scaling.
 - **Customizable Animation Styles**:
   - Choose between `scale`, `fade`, `slide`, or `none` for digit entry.
@@ -68,20 +74,20 @@ Add the package dependency to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  premium_otp_input: ^0.1.0
+  flux_otp: ^0.2.0
 ```
 
 ---
 
 ## Usage
 
-Here are quick examples showing the options in action. The package provides 3 main widgets: `PremiumOtpInput`, `LiquidOtpVerificationView`, and `MotionOtpVerificationView`.
+Here are quick examples showing the options in action. The package provides 4 main widgets: `PremiumOtpInput`, `LiquidOtpVerificationView`, `MotionOtpVerificationView`, and `LightningOtpVerificationView`.
 
 ### 1. Standard Premium OTP Input
 
 ```dart
 import 'package:flutter/material.dart';
-import 'package:premium_otp_input/premium_otp_input.dart';
+import 'package:flux_otp/flux_otp.dart';
 
 class OtpScreen extends StatefulWidget {
   const OtpScreen({super.key});
@@ -162,7 +168,7 @@ class _OtpScreenState extends State<OtpScreen> {
 
 ```dart
 import 'package:flutter/material.dart';
-import 'package:premium_otp_input/premium_otp_input.dart';
+import 'package:flux_otp/flux_otp.dart';
 
 // Inside your build method:
 LiquidOtpVerificationView(
@@ -183,7 +189,7 @@ LiquidOtpVerificationView(
 
 ```dart
 import 'package:flutter/material.dart';
-import 'package:premium_otp_input/premium_otp_input.dart';
+import 'package:flux_otp/flux_otp.dart';
 
 // Inside your build method:
 MotionOtpVerificationView(
@@ -197,6 +203,43 @@ MotionOtpVerificationView(
   onResend: () {
     // Handle OTP resend
   },
+)
+```
+
+### 4. Lightning Animation Verification View
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flux_otp/flux_otp.dart';
+
+// Inside your build method:
+LightningOtpVerificationView(
+  length: 4,
+  isVerifying: _isVerifying,
+  isSuccess: _isSuccess,
+  isError: _isError,
+  glowColor: const Color(0xFFF59E0B), // color of the discharge
+  onCompleted: (value) {
+    // Trigger verification
+  },
+  onResend: () {
+    // Handle OTP resend
+  },
+)
+```
+
+Use `LightningOtpInput` directly if you only want the charged boxes without the
+surrounding card:
+
+```dart
+LightningOtpInput(
+  length: 4,
+  showLoadingAnimation: _isVerifying,
+  showSuccessAnimation: _isSuccess,
+  isError: _isError,
+  showLinks: true, // bolts bridging adjacent filled boxes
+  onCompleted: (value) {},
+  onSuccessAnimationCompleted: () {},
 )
 ```
 
@@ -229,3 +272,22 @@ MotionOtpVerificationView(
 | `emptyDotColor` | `Color` | `white24` | Default color of placeholders for empty digits. |
 | `emptyDotSize` | `double` | `6.0` | Diameter of the placeholder empty dot. |
 | `textStyle` | `TextStyle?` | `GoogleFonts.outfit` | Custom text styling for entered digits. |
+
+### Lightning-specific Properties
+
+`LightningOtpInput` / `LightningOtpVerificationView` share the state flags above
+(`isSuccess`, `isError`, `isVerifying`, `length`, `boxHeight`, `spacing`,
+`borderRadius`, `textStyle`) and add:
+
+| Parameter | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `glowColor` | `Color` | `Amber (0xFFF59E0B)` | Color of the electric discharge while typing. |
+| `focusedBorderColor` | `Color` | `(0xFF111827)` | Border color of the box currently receiving input. |
+| `showLinks` | `bool` | `true` | Draws the bolts bridging adjacent charged boxes (`LightningOtpInput`). |
+| `showLoadingAnimation` | `bool` | `false` | Runs the spark around every outline (`LightningOtpInput`). |
+| `showSuccessAnimation` | `bool` | `false` | Plays the merge finale (`LightningOtpInput`). |
+| `onSuccessAnimationCompleted` | `VoidCallback?` | `null` | Fired once the merge finale finishes. |
+| `title` / `subtitle` | `String` | `'Verify Identity'` / auto | Card copy while entering the code. |
+| `successTitle` / `successSubtitle` | `String` | `'Verified Successfully'` / `'Your phone number has been verified'` | Card copy after the finale. |
+| `verifyingLabel` | `String` | `'Electric flow active'` | Footer label while verifying. |
+| `verifiedLabel` | `String` | `'Verified and secure'` | Footer label after the finale. |

@@ -1,0 +1,355 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'lightning_otp_input.dart';
+
+/// A ready-made verification card built around [LightningOtpInput].
+///
+/// The card follows the state of the verification flow: the entered digits
+/// light their boxes up with an electric discharge, [isVerifying] sends a
+/// spark running around every outline, [isError] turns the discharge red and
+/// shakes the row, and [isSuccess] plays the finale — the boxes merge into a
+/// single verified box while the card itself lights up in [successColor] and
+/// the copy switches to the verified headline.
+class LightningOtpVerificationView extends StatefulWidget {
+  /// Number of digits in the code.
+  final int length;
+
+  /// Called once the last digit is entered.
+  final ValueChanged<String>? onCompleted;
+
+  /// Called on every change of the entered value.
+  final ValueChanged<String>? onChanged;
+
+  /// Called when the resend label is tapped.
+  final VoidCallback? onResend;
+
+  /// Plays the success finale while true.
+  final bool isSuccess;
+
+  /// Turns the discharge red and shakes the row while true.
+  final bool isError;
+
+  /// Runs the spark around every box while true.
+  final bool isVerifying;
+
+  /// Optional external controller holding the entered value.
+  final TextEditingController? controller;
+
+  /// Optional external focus node.
+  final FocusNode? focusNode;
+
+  /// Height of a single box.
+  final double boxHeight;
+
+  /// Horizontal gap between two boxes.
+  final double spacing;
+
+  /// Corner radius of the boxes.
+  final double borderRadius;
+
+  /// Background color of the card.
+  final Color cardBackgroundColor;
+
+  /// Fill color of the boxes.
+  final Color boxBackgroundColor;
+
+  /// Border color of an empty, unfocused box.
+  final Color inactiveBorderColor;
+
+  /// Border color of the box currently receiving input.
+  final Color focusedBorderColor;
+
+  /// Color of the electric discharge while typing.
+  final Color glowColor;
+
+  /// Accent color used for the resend label.
+  final Color primaryColor;
+
+  /// Color of the finale discharge and of the verified copy.
+  final Color successColor;
+
+  /// Color of the discharge while [isError] is true.
+  final Color errorColor;
+
+  /// Color of the headline.
+  final Color headingTextColor;
+
+  /// Color of the supporting copy.
+  final Color bodyTextColor;
+
+  /// Headline shown while the code is being entered.
+  final String title;
+
+  /// Supporting copy shown while the code is being entered.
+  /// Defaults to a sentence mentioning [length].
+  final String? subtitle;
+
+  /// Headline shown once the finale has played.
+  final String successTitle;
+
+  /// Supporting copy shown once the finale has played.
+  final String successSubtitle;
+
+  /// Label shown above the resend action.
+  final String resendHint;
+
+  /// Label of the resend action.
+  final String resendLabel;
+
+  /// Label shown while [isVerifying] is true.
+  final String verifyingLabel;
+
+  /// Label shown once the finale has played.
+  final String verifiedLabel;
+
+  /// Creates a [LightningOtpVerificationView].
+  const LightningOtpVerificationView({
+    super.key,
+    this.length = 4,
+    this.onCompleted,
+    this.onChanged,
+    this.onResend,
+    this.isSuccess = false,
+    this.isError = false,
+    this.isVerifying = false,
+    this.controller,
+    this.focusNode,
+    this.boxHeight = 72.0,
+    this.spacing = 16.0,
+    this.borderRadius = 18.0,
+    this.cardBackgroundColor = const Color(0xFFF7F7F8),
+    this.boxBackgroundColor = const Color(0xFFFFFFFF),
+    this.inactiveBorderColor = const Color(0xFFE5E7EB),
+    this.focusedBorderColor = const Color(0xFF111827),
+    this.glowColor = const Color(0xFFF59E0B),
+    this.primaryColor = const Color(0xFFF59E0B),
+    this.successColor = const Color(0xFF22C55E),
+    this.errorColor = const Color(0xFFEF4444),
+    this.headingTextColor = const Color(0xFF111827),
+    this.bodyTextColor = const Color(0xFF6B7280),
+    this.title = 'Verify Identity',
+    this.subtitle,
+    this.successTitle = 'Verified Successfully',
+    this.successSubtitle = 'Your phone number has been verified',
+    this.resendHint = "If you didn't receive OTP click ",
+    this.resendLabel = 'resend',
+    this.verifyingLabel = 'Electric flow active',
+    this.verifiedLabel = 'Verified and secure',
+  });
+
+  @override
+  State<LightningOtpVerificationView> createState() =>
+      _LightningOtpVerificationViewState();
+}
+
+class _LightningOtpVerificationViewState
+    extends State<LightningOtpVerificationView> {
+  bool _showVerifiedCopy = false;
+
+  @override
+  void didUpdateWidget(covariant LightningOtpVerificationView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.isSuccess && oldWidget.isSuccess) {
+      setState(() => _showVerifiedCopy = false);
+    }
+  }
+
+  void _onFinaleCompleted() {
+    if (mounted) setState(() => _showVerifiedCopy = true);
+  }
+
+  Color get _accent => widget.isError
+      ? widget.errorColor
+      : widget.isSuccess
+          ? widget.successColor
+          : widget.glowColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final verified = widget.isSuccess && _showVerifiedCopy;
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 500),
+      curve: Curves.easeOutCubic,
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      decoration: BoxDecoration(
+        color: widget.cardBackgroundColor,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 24,
+            offset: const Offset(0, 12),
+          ),
+          // The card itself picks up the discharge.
+          BoxShadow(
+            color: _accent.withValues(alpha: widget.isSuccess ? 0.35 : 0.0),
+            blurRadius: 48,
+            spreadRadius: 6,
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 400),
+            child: Column(
+              key: ValueKey(verified),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  verified ? widget.successTitle : widget.title,
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.outfit(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: verified
+                        ? widget.successColor
+                        : widget.headingTextColor,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  verified
+                      ? widget.successSubtitle
+                      : widget.subtitle ??
+                          'Enter the ${widget.length}-digit code sent to your device',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.outfit(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: widget.bodyTextColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 32),
+          LightningOtpInput(
+            length: widget.length,
+            onCompleted: widget.onCompleted,
+            onChanged: widget.onChanged,
+            controller: widget.controller,
+            focusNode: widget.focusNode,
+            boxHeight: widget.boxHeight,
+            spacing: widget.spacing,
+            borderRadius: widget.borderRadius,
+            glowColor: widget.glowColor,
+            idleBorderColor: widget.inactiveBorderColor,
+            focusedBorderColor: widget.focusedBorderColor,
+            boxBackgroundColor: widget.boxBackgroundColor,
+            successColor: widget.successColor,
+            errorColor: widget.errorColor,
+            showLoadingAnimation: widget.isVerifying,
+            showSuccessAnimation: widget.isSuccess,
+            isError: widget.isError,
+            onSuccessAnimationCompleted: _onFinaleCompleted,
+            textStyle: GoogleFonts.outfit(
+              fontSize: widget.boxHeight * 0.42,
+              fontWeight: FontWeight.bold,
+              color: widget.headingTextColor,
+            ),
+          ),
+          const SizedBox(height: 32),
+          SizedBox(
+            height: 24,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 400),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) {
+                return FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0, 0.4),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
+                  ),
+                );
+              },
+              child: _buildFooter(verified),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFooter(bool verified) {
+    if (verified) {
+      return Row(
+        key: const ValueKey('verified'),
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.check_rounded, size: 16, color: widget.successColor),
+          const SizedBox(width: 6),
+          Text(
+            widget.verifiedLabel,
+            style: GoogleFonts.outfit(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: widget.successColor,
+            ),
+          ),
+        ],
+      );
+    }
+
+    if (widget.isSuccess) {
+      // The finale is still playing; keep the footer out of the way.
+      return const SizedBox.shrink(key: ValueKey('empty'));
+    }
+
+    if (widget.isVerifying) {
+      return Row(
+        key: const ValueKey('verifying'),
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.bolt_rounded, size: 16, color: widget.glowColor),
+          const SizedBox(width: 6),
+          Text(
+            widget.verifyingLabel,
+            style: GoogleFonts.outfit(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: widget.glowColor,
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Row(
+      key: const ValueKey('resend'),
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        // Ellipsize the hint rather than overflow the card on narrow screens;
+        // the tappable label always stays visible.
+        Flexible(
+          child: Text(
+            widget.resendHint,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style:
+                GoogleFonts.outfit(fontSize: 14, color: widget.bodyTextColor),
+          ),
+        ),
+        GestureDetector(
+          onTap: widget.onResend,
+          child: Text(
+            widget.resendLabel,
+            style: GoogleFonts.outfit(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: widget.primaryColor,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
