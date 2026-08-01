@@ -1,3 +1,11 @@
+## 0.4.0
+
+* **New Feature**: Added `SigilOtpVerificationView` and `SigilOtpInput` — a cosmic arc flow style featuring glowing slots, cosmic arc loading animations, integrated resend timers, and autofill suggestion toasts.
+* **Neural Lattice Loading**: Upgraded `NexusOtpVerificationView` and `NexusOtpInput` so input nodes expand into an interconnected 2x2 neural laser lattice during verification with zero pop-back or jitter before collapsing to success checkmark.
+* **Theme Adaptation**: Added universal `isDark` support across all OTP views (`Sigil`, `Nexus`, `Liquid`, `Motion`, `Lightning`) with background luminance auto-detection.
+* **Full Text & Style Control**: 100% of text strings (`title`, `subtitle`, `resendHint`, `resendLabel`, `verifyingLabel`, `verifiedLabel`, etc.) and corresponding `TextStyle` overrides are now fully parameterizable.
+* **Showcase App**: Redesigned example app with interactive style tabs, demo code badges, global theme toggle, and standard customizer controls.
+
 ## 0.3.0
 
 * **New Feature**: Added `NexusOtpVerificationView` and `NexusOtpInput` — a dark sheet style where the lit node rests on its own halo, arcs lap every node while the code is checked, and on success the nodes break out of the row into a two-row lattice, wire themselves together, then collapse into one node that bursts into shards around a check mark.
