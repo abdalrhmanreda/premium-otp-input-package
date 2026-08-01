@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'lightning_otp_input.dart';
+import '../theme/otp_theme.dart';
 
 /// A ready-made verification card built around [LightningOtpInput].
 ///
@@ -102,6 +103,37 @@ class LightningOtpVerificationView extends StatefulWidget {
   /// Label shown once the finale has played.
   final String verifiedLabel;
 
+  /// Custom text style for the primary title.
+  final TextStyle? titleStyle;
+
+  /// Custom text style for the subtitle.
+  final TextStyle? subtitleStyle;
+
+  /// Custom text style for the success title.
+  final TextStyle? successTitleStyle;
+
+  /// Custom text style for the success subtitle.
+  final TextStyle? successSubtitleStyle;
+
+  /// Custom text style for the resend hint.
+  final TextStyle? resendHintStyle;
+
+  /// Custom text style for the resend label.
+  final TextStyle? resendLabelStyle;
+
+  /// Custom text style for the verifying status label.
+  final TextStyle? verifyingLabelStyle;
+
+  /// Custom text style for the verified status label.
+  final TextStyle? verifiedLabelStyle;
+
+  /// Explicitly toggles dark or light theme colors.
+  /// If null, auto-detects theme based on [cardBackgroundColor] luminance.
+  final bool? isDark;
+
+  /// Custom text style for the entered digits in the OTP boxes.
+  final TextStyle? digitTextStyle;
+
   /// Creates a [LightningOtpVerificationView].
   const LightningOtpVerificationView({
     super.key,
@@ -135,6 +167,16 @@ class LightningOtpVerificationView extends StatefulWidget {
     this.resendLabel = 'resend',
     this.verifyingLabel = 'Electric flow active',
     this.verifiedLabel = 'Verified and secure',
+    this.isDark,
+    this.titleStyle,
+    this.subtitleStyle,
+    this.successTitleStyle,
+    this.successSubtitleStyle,
+    this.resendHintStyle,
+    this.resendLabelStyle,
+    this.verifyingLabelStyle,
+    this.verifiedLabelStyle,
+    this.digitTextStyle,
   });
 
   @override
@@ -161,19 +203,96 @@ class _LightningOtpVerificationViewState
   Color get _accent => widget.isError
       ? widget.errorColor
       : widget.isSuccess
-          ? widget.successColor
-          : widget.glowColor;
+      ? widget.successColor
+      : widget.glowColor;
 
   @override
   Widget build(BuildContext context) {
     final verified = widget.isSuccess && _showVerifiedCopy;
+    final otpTheme = OtpTheme.of(context);
+
+    final rawCardBg = widget.cardBackgroundColor != const Color(0xFFF7F7F8)
+        ? widget.cardBackgroundColor
+        : (otpTheme?.cardBackgroundColor ?? widget.cardBackgroundColor);
+
+    final isDarkTheme = widget.isDark ?? (rawCardBg.computeLuminance() < 0.5);
+
+    final effectiveCardBg = widget.cardBackgroundColor != const Color(0xFFF7F7F8)
+        ? widget.cardBackgroundColor
+        : (otpTheme?.cardBackgroundColor ?? (isDarkTheme ? const Color(0xFF1E293B) : const Color(0xFFF7F7F8)));
+
+    final effectiveBoxBg = widget.boxBackgroundColor != const Color(0xFFFFFFFF)
+        ? widget.boxBackgroundColor
+        : (otpTheme?.boxBackgroundColor ?? (isDarkTheme ? const Color(0xFF0F172A) : const Color(0xFFFFFFFF)));
+
+    final effectiveInactiveBorder = widget.inactiveBorderColor != const Color(0xFFE5E7EB)
+        ? widget.inactiveBorderColor
+        : (otpTheme?.defaultBorderColor ?? (isDarkTheme ? const Color(0x33FFFFFF) : const Color(0xFFE5E7EB)));
+
+    final effectiveFocusedBorder = widget.focusedBorderColor != const Color(0xFF111827)
+        ? widget.focusedBorderColor
+        : (isDarkTheme ? Colors.white : const Color(0xFF111827));
+
+    final effectiveHeadingTextColor = widget.headingTextColor != const Color(0xFF111827)
+        ? widget.headingTextColor
+        : (otpTheme?.headingTextColor ?? (isDarkTheme ? Colors.white : const Color(0xFF111827)));
+
+    final effectiveBodyTextColor = widget.bodyTextColor != const Color(0xFF6B7280)
+        ? widget.bodyTextColor
+        : (otpTheme?.bodyTextColor ?? (isDarkTheme ? const Color(0xB3FFFFFF) : const Color(0xFF6B7280)));
+
+
+
+    final effectiveSuccessColor = widget.successColor != const Color(0xFF22C55E)
+        ? widget.successColor
+        : (otpTheme?.successColor ?? widget.successColor);
+
+    final effectiveTitleStyle = widget.titleStyle ??
+        otpTheme?.titleStyle ??
+        GoogleFonts.outfit(
+          fontSize: 24,
+          fontWeight: FontWeight.bold,
+          color: effectiveHeadingTextColor,
+        );
+
+    final effectiveSuccessTitleStyle = widget.successTitleStyle ??
+        otpTheme?.successTitleStyle ??
+        GoogleFonts.outfit(
+          fontSize: 24,
+          fontWeight: FontWeight.bold,
+          color: effectiveSuccessColor,
+        );
+
+    final effectiveSubtitleStyle = widget.subtitleStyle ??
+        otpTheme?.subtitleStyle ??
+        GoogleFonts.outfit(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: effectiveBodyTextColor,
+        );
+
+    final effectiveSuccessSubtitleStyle = widget.successSubtitleStyle ??
+        otpTheme?.successSubtitleStyle ??
+        GoogleFonts.outfit(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: effectiveBodyTextColor,
+        );
+
+    final effectiveDigitStyle = widget.digitTextStyle ??
+        otpTheme?.digitTextStyle ??
+        GoogleFonts.outfit(
+          fontSize: widget.boxHeight * 0.42,
+          fontWeight: FontWeight.bold,
+          color: effectiveHeadingTextColor,
+        );
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 500),
       curve: Curves.easeOutCubic,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       decoration: BoxDecoration(
-        color: widget.cardBackgroundColor,
+        color: effectiveCardBg,
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
@@ -181,7 +300,6 @@ class _LightningOtpVerificationViewState
             blurRadius: 24,
             offset: const Offset(0, 12),
           ),
-          // The card itself picks up the discharge.
           BoxShadow(
             color: _accent.withValues(alpha: widget.isSuccess ? 0.35 : 0.0),
             blurRadius: 48,
@@ -202,13 +320,7 @@ class _LightningOtpVerificationViewState
                 Text(
                   verified ? widget.successTitle : widget.title,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.outfit(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: verified
-                        ? widget.successColor
-                        : widget.headingTextColor,
-                  ),
+                  style: verified ? effectiveSuccessTitleStyle : effectiveTitleStyle,
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -217,11 +329,7 @@ class _LightningOtpVerificationViewState
                       : widget.subtitle ??
                           'Enter the ${widget.length}-digit code sent to your device',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.outfit(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: widget.bodyTextColor,
-                  ),
+                  style: verified ? effectiveSuccessSubtitleStyle : effectiveSubtitleStyle,
                 ),
               ],
             ),
@@ -237,20 +345,16 @@ class _LightningOtpVerificationViewState
             spacing: widget.spacing,
             borderRadius: widget.borderRadius,
             glowColor: widget.glowColor,
-            idleBorderColor: widget.inactiveBorderColor,
-            focusedBorderColor: widget.focusedBorderColor,
-            boxBackgroundColor: widget.boxBackgroundColor,
-            successColor: widget.successColor,
+            idleBorderColor: effectiveInactiveBorder,
+            focusedBorderColor: effectiveFocusedBorder,
+            boxBackgroundColor: effectiveBoxBg,
+            successColor: effectiveSuccessColor,
             errorColor: widget.errorColor,
             showLoadingAnimation: widget.isVerifying,
             showSuccessAnimation: widget.isSuccess,
             isError: widget.isError,
             onSuccessAnimationCompleted: _onFinaleCompleted,
-            textStyle: GoogleFonts.outfit(
-              fontSize: widget.boxHeight * 0.42,
-              fontWeight: FontWeight.bold,
-              color: widget.headingTextColor,
-            ),
+            textStyle: effectiveDigitStyle,
           ),
           const SizedBox(height: 32),
           SizedBox(
@@ -271,7 +375,7 @@ class _LightningOtpVerificationViewState
                   ),
                 );
               },
-              child: _buildFooter(verified),
+              child: _buildFooter(verified, otpTheme, effectiveBodyTextColor),
             ),
           ),
         ],
@@ -279,28 +383,59 @@ class _LightningOtpVerificationViewState
     );
   }
 
-  Widget _buildFooter(bool verified) {
+  Widget _buildFooter(bool verified, OtpThemeData? otpTheme, Color bodyTextColor) {
+    final effectiveSuccessColor = widget.successColor != const Color(0xFF22C55E)
+        ? widget.successColor
+        : (otpTheme?.successColor ?? widget.successColor);
+
+    final effectivePrimaryColor = widget.primaryColor != const Color(0xFFF59E0B)
+        ? widget.primaryColor
+        : (otpTheme?.primaryColor ?? widget.primaryColor);
+
+    final effectiveVerifiedStyle =
+        widget.verifiedLabelStyle ??
+        otpTheme?.verifiedLabelStyle ??
+        GoogleFonts.outfit(
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+          color: effectiveSuccessColor,
+        );
+
+    final effectiveVerifyingStyle =
+        widget.verifyingLabelStyle ??
+        otpTheme?.verifyingLabelStyle ??
+        GoogleFonts.outfit(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: widget.glowColor,
+        );
+
+    final effectiveResendHintStyle = widget.resendHintStyle ??
+        otpTheme?.hintTextStyle ??
+        GoogleFonts.outfit(fontSize: 14, color: bodyTextColor);
+
+    final effectiveResendLabelStyle =
+        widget.resendLabelStyle ??
+        otpTheme?.resendTextStyle ??
+        GoogleFonts.outfit(
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+          color: effectivePrimaryColor,
+        );
+
     if (verified) {
       return Row(
         key: const ValueKey('verified'),
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.check_rounded, size: 16, color: widget.successColor),
+          Icon(Icons.check_rounded, size: 16, color: effectiveSuccessColor),
           const SizedBox(width: 6),
-          Text(
-            widget.verifiedLabel,
-            style: GoogleFonts.outfit(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: widget.successColor,
-            ),
-          ),
+          Text(widget.verifiedLabel, style: effectiveVerifiedStyle),
         ],
       );
     }
 
     if (widget.isSuccess) {
-      // The finale is still playing; keep the footer out of the way.
       return const SizedBox.shrink(key: ValueKey('empty'));
     }
 
@@ -311,14 +446,7 @@ class _LightningOtpVerificationViewState
         children: [
           Icon(Icons.bolt_rounded, size: 16, color: widget.glowColor),
           const SizedBox(width: 6),
-          Text(
-            widget.verifyingLabel,
-            style: GoogleFonts.outfit(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: widget.glowColor,
-            ),
-          ),
+          Text(widget.verifyingLabel, style: effectiveVerifyingStyle),
         ],
       );
     }
@@ -327,27 +455,17 @@ class _LightningOtpVerificationViewState
       key: const ValueKey('resend'),
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        // Ellipsize the hint rather than overflow the card on narrow screens;
-        // the tappable label always stays visible.
         Flexible(
           child: Text(
             widget.resendHint,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style:
-                GoogleFonts.outfit(fontSize: 14, color: widget.bodyTextColor),
+            style: effectiveResendHintStyle,
           ),
         ),
         GestureDetector(
           onTap: widget.onResend,
-          child: Text(
-            widget.resendLabel,
-            style: GoogleFonts.outfit(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: widget.primaryColor,
-            ),
-          ),
+          child: Text(widget.resendLabel, style: effectiveResendLabelStyle),
         ),
       ],
     );

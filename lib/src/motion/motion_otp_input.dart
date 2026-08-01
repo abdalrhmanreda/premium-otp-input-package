@@ -66,25 +66,17 @@ class MotionOtpInput extends StatefulWidget {
   State<MotionOtpInput> createState() => _MotionOtpInputState();
 }
 
-class _MotionOtpInputState extends State<MotionOtpInput> with TickerProviderStateMixin {
+class _MotionOtpInputState extends State<MotionOtpInput>
+    with TickerProviderStateMixin {
   late TextEditingController _controller;
   late FocusNode _focusNode;
   bool _isFocused = false;
 
-  /// Scatter out of the row, then gather into the circle formation.
   late AnimationController _intro;
-
-  /// Continuous spin of the circle formation while verifying.
   late AnimationController _orbit;
-
-  /// Collapse into the center box, draw the ring, show the check.
   late AnimationController _finale;
-
-  /// Soft breathing of the ring after the finale.
   late AnimationController _pulse;
 
-  /// Set when success arrives before the intro finished, so the finale
-  /// starts as soon as the formation is in place.
   bool _pendingFinale = false;
 
   @override
@@ -131,18 +123,20 @@ class _MotionOtpInputState extends State<MotionOtpInput> with TickerProviderStat
   void didUpdateWidget(covariant MotionOtpInput oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    final loadingStarted = widget.showLoadingAnimation && !oldWidget.showLoadingAnimation;
-    final loadingStopped = !widget.showLoadingAnimation && oldWidget.showLoadingAnimation;
-    final successStarted = widget.showSuccessAnimation && !oldWidget.showSuccessAnimation;
-    final successStopped = !widget.showSuccessAnimation && oldWidget.showSuccessAnimation;
+    final loadingStarted =
+        widget.showLoadingAnimation && !oldWidget.showLoadingAnimation;
+    final loadingStopped =
+        !widget.showLoadingAnimation && oldWidget.showLoadingAnimation;
+    final successStarted =
+        widget.showSuccessAnimation && !oldWidget.showSuccessAnimation;
+    final successStopped =
+        !widget.showSuccessAnimation && oldWidget.showSuccessAnimation;
 
     if (successStarted) {
       _focusNode.unfocus();
       if (_intro.status == AnimationStatus.completed) {
         _startFinale();
       } else {
-        // Success without (or mid) loading: form the circle first, the
-        // finale starts from _onIntroStatus once the formation is in place.
         _pendingFinale = true;
         _intro.forward();
         if (!_orbit.isAnimating) _orbit.repeat();
@@ -152,15 +146,12 @@ class _MotionOtpInputState extends State<MotionOtpInput> with TickerProviderStat
       _intro.forward(from: 0.0);
       _orbit.repeat();
     } else if (loadingStopped && !widget.showSuccessAnimation) {
-      // Verification failed/cancelled: freeze the orbit where it is and
-      // fly the boxes back into the row.
       _pendingFinale = false;
       _orbit.stop();
       _intro.reverse();
     }
 
     if (successStopped && !widget.showLoadingAnimation) {
-      // Full reset (e.g. resend flow).
       _pendingFinale = false;
       _finale.reset();
       _intro.reset();
@@ -193,7 +184,6 @@ class _MotionOtpInputState extends State<MotionOtpInput> with TickerProviderStat
     if (status == AnimationStatus.completed && _pendingFinale) {
       _startFinale();
     } else if (status == AnimationStatus.dismissed) {
-      // Back in the row: swap the celebration stack out for the live boxes.
       if (mounted) setState(() {});
     }
   }
@@ -221,15 +211,20 @@ class _MotionOtpInputState extends State<MotionOtpInput> with TickerProviderStat
     setState(() {});
   }
 
-  /// Maps the timeline value [t] onto a 0..1 progress inside
-  /// [start]..[end], shaped by [curve].
-  double _phase(double t, double start, double end, [Curve curve = Curves.linear]) {
+  double _phase(
+    double t,
+    double start,
+    double end, [
+    Curve curve = Curves.linear,
+  ]) {
     final v = ((t - start) / (end - start)).clamp(0.0, 1.0);
     return curve.transform(v);
   }
 
   bool get _isCelebrating =>
-      widget.showLoadingAnimation || widget.showSuccessAnimation || _intro.value > 0;
+      widget.showLoadingAnimation ||
+      widget.showSuccessAnimation ||
+      _intro.value > 0;
 
   @override
   Widget build(BuildContext context) {
@@ -248,7 +243,6 @@ class _MotionOtpInputState extends State<MotionOtpInput> with TickerProviderStat
         alignment: Alignment.center,
         clipBehavior: Clip.none,
         children: [
-          // Hidden TextField
           SizedBox(
             width: 0,
             height: 0,
@@ -269,8 +263,6 @@ class _MotionOtpInputState extends State<MotionOtpInput> with TickerProviderStat
                 onChanged: (val) {
                   widget.onChanged?.call(val);
                   if (val.length == widget.length) {
-                    // Trigger onCompleted immediately; the parent wrapper
-                    // will handle the 250ms pause before showing success state.
                     widget.onCompleted?.call(val);
                     _focusNode.unfocus();
                   }
@@ -279,11 +271,12 @@ class _MotionOtpInputState extends State<MotionOtpInput> with TickerProviderStat
             ),
           ),
 
-          // Layout the OTP Boxes
           LayoutBuilder(
             builder: (context, constraints) {
               final totalWidth = constraints.maxWidth;
-              final boxWidth = (totalWidth - (widget.length - 1) * widget.spacing) / widget.length;
+              final boxWidth =
+                  (totalWidth - (widget.length - 1) * widget.spacing) /
+                  widget.length;
 
               if (_isCelebrating) {
                 return _buildCelebration(totalWidth, boxWidth, currentText);
@@ -292,8 +285,8 @@ class _MotionOtpInputState extends State<MotionOtpInput> with TickerProviderStat
               final children = <Widget>[];
               for (int i = 0; i < widget.length; i++) {
                 final char = i < currentText.length ? currentText[i] : '';
-                // Focus only the active empty box, or none if it's completely full
-                final isBoxFocused = _isFocused && (i == activeIndex) && !isFull;
+                final isBoxFocused =
+                    _isFocused && (i == activeIndex) && !isFull;
 
                 children.add(
                   MotionOtpBox(
@@ -338,11 +331,9 @@ class _MotionOtpInputState extends State<MotionOtpInput> with TickerProviderStat
         final introT = _intro.value;
         final f = _finale.value;
 
-        // Intro: bounce out of the row, then gather into the circle.
         final scatterT = _phase(introT, 0.0, 0.4, Curves.easeOutBack);
         final gatherT = _phase(introT, 0.35, 1.0, Curves.easeInOutCubic);
 
-        // Finale: collapse, then reveal the verified center box + ring.
         final finaleSpin = _phase(f, 0.0, 0.45, Curves.easeOut) * (math.pi / 2);
         final collapseT = _phase(f, 0.0, 0.45, Curves.easeInCubic);
         final digitOpacity = 1.0 - _phase(f, 0.0, 0.3);
@@ -352,13 +343,10 @@ class _MotionOtpInputState extends State<MotionOtpInput> with TickerProviderStat
         final checkT = _phase(f, 0.6, 1.0, Curves.easeOutBack);
         final pulseScale = 1.0 + 0.05 * _pulse.value;
 
-        // The orbit keeps its value when stopped, so the finale continues
-        // seamlessly from wherever the spin was frozen.
         final orbitAngle = 2 * math.pi * _orbit.value + finaleSpin;
 
         final children = <Widget>[];
 
-        // Expanding verified ring around the merged box.
         if (ringT > 0) {
           final ringSize = widget.boxHeight * 2.6;
           children.add(
@@ -377,7 +365,9 @@ class _MotionOtpInputState extends State<MotionOtpInput> with TickerProviderStat
                       border: Border.all(color: widget.successColor, width: 2),
                       boxShadow: [
                         BoxShadow(
-                          color: widget.successColor.withValues(alpha: 0.18 * ringT),
+                          color: widget.successColor.withValues(
+                            alpha: 0.18 * ringT,
+                          ),
                           blurRadius: 24,
                           spreadRadius: 4,
                         ),
@@ -390,7 +380,6 @@ class _MotionOtpInputState extends State<MotionOtpInput> with TickerProviderStat
           );
         }
 
-        // The single box every OTP box collapses into.
         if (centerBoxT > 0) {
           children.add(
             Positioned(
@@ -424,7 +413,6 @@ class _MotionOtpInputState extends State<MotionOtpInput> with TickerProviderStat
           );
         }
 
-        // The travelling OTP boxes.
         if (boxOpacity > 0) {
           final radius = widget.boxHeight * 0.95 * (1.0 - collapseT);
 
@@ -432,13 +420,11 @@ class _MotionOtpInputState extends State<MotionOtpInput> with TickerProviderStat
             final char = i < text.length ? text[i] : '';
             final restX = i * (boxWidth + widget.spacing) + boxWidth / 2;
 
-            // Phase 1: bounce out of the row, alternating up/down with a tilt.
-            final scatterDy = (i.isEven ? -1 : 1) * widget.boxHeight * 0.35 * scatterT;
+            final scatterDy =
+                (i.isEven ? -1 : 1) * widget.boxHeight * 0.35 * scatterT;
             final scatterDx = (i - (n - 1) / 2) * boxWidth * 0.08 * scatterT;
             final scatterRot = (i.isEven ? 1 : -1) * 0.14 * scatterT;
 
-            // Phase 2+: circle formation that orbits while loading, and
-            // collapses into the center during the finale.
             final baseAngle = -math.pi / 2 + (2 * math.pi * i / n);
             final angle = baseAngle + orbitAngle;
             final circleX = centerX + radius * math.cos(angle);
@@ -466,7 +452,9 @@ class _MotionOtpInputState extends State<MotionOtpInput> with TickerProviderStat
                           height: widget.boxHeight,
                           decoration: BoxDecoration(
                             color: widget.boxBackgroundColor,
-                            borderRadius: BorderRadius.circular(widget.borderRadius),
+                            borderRadius: BorderRadius.circular(
+                              widget.borderRadius,
+                            ),
                             border: Border.all(
                               color: widget.inactiveBorderColor,
                               width: 1.5,
@@ -479,7 +467,8 @@ class _MotionOtpInputState extends State<MotionOtpInput> with TickerProviderStat
                                   opacity: digitOpacity,
                                   child: Text(
                                     char,
-                                    style: widget.textStyle ??
+                                    style:
+                                        widget.textStyle ??
                                         TextStyle(
                                           fontSize: widget.boxHeight * 0.4,
                                           fontWeight: FontWeight.bold,
@@ -500,10 +489,7 @@ class _MotionOtpInputState extends State<MotionOtpInput> with TickerProviderStat
         return SizedBox(
           width: totalWidth,
           height: widget.boxHeight,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: children,
-          ),
+          child: Stack(clipBehavior: Clip.none, children: children),
         );
       },
     );

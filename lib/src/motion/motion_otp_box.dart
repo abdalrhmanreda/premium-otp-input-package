@@ -48,7 +48,6 @@ class _MotionOtpBoxState extends State<MotionOtpBox> with TickerProviderStateMix
   void initState() {
     super.initState();
 
-    // 1. Focus Animation: 150–200 ms
     _focusController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 180),
@@ -62,7 +61,6 @@ class _MotionOtpBoxState extends State<MotionOtpBox> with TickerProviderStateMix
       _focusController.value = 1.0;
     }
 
-    // 2. Digit Animation: 250–350 ms
     _digitController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
@@ -83,9 +81,7 @@ class _MotionOtpBoxState extends State<MotionOtpBox> with TickerProviderStateMix
       ),
     ]).animate(_digitController);
 
-    // Generate pseudo-random entry directions based on index so it feels staggered and varied
     final random = math.Random(widget.index * 100);
-    // Range -0.5 to 0.5 for X, Range -1.0 to -0.2 for Y (falling from above)
     final double startX = (random.nextDouble() - 0.5);
     final double startY = -0.5 - random.nextDouble() * 0.5;
 
@@ -93,7 +89,6 @@ class _MotionOtpBoxState extends State<MotionOtpBox> with TickerProviderStateMix
       CurvedAnimation(parent: _digitController, curve: Curves.easeOutBack),
     );
 
-    // Rotation: -0.1 to 0.1 radians
     final double startRotation = (random.nextDouble() - 0.5) * 0.2;
     _digitRotation = Tween<double>(begin: startRotation, end: 0.0).animate(
       CurvedAnimation(parent: _digitController, curve: Curves.easeOutBack),
@@ -139,7 +134,6 @@ class _MotionOtpBoxState extends State<MotionOtpBox> with TickerProviderStateMix
           _focusController.value,
         )!;
 
-        // Subtle shadow when focused
         final glowColor = widget.activeBorderColor.withValues(alpha: 0.3 * _focusController.value);
 
         return Transform.scale(
@@ -182,7 +176,9 @@ class _MotionOtpBoxState extends State<MotionOtpBox> with TickerProviderStateMix
                                 TextStyle(
                                   fontSize: widget.height * 0.4,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.black87,
+                                  color: (widget.boxBackgroundColor.computeLuminance() > 0.5)
+                                      ? Colors.black87
+                                      : Colors.white,
                                 ),
                           ),
                         ),

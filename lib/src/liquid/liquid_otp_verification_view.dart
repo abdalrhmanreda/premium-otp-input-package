@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'liquid_otp_input.dart';
+import '../theme/otp_theme.dart';
 
 /// A premium, static container card that implements the full OTP verification
 /// screen layout matching the "Liquid Animation" timeline design specifications.
@@ -83,6 +84,37 @@ class LiquidOtpVerificationView extends StatefulWidget {
   /// The body description text shown upon successful verification.
   final String successBodyText;
 
+  /// Helper prompt text shown before the resend action.
+  final String hintText;
+
+  /// Label of the resend action.
+  final String resendText;
+
+  /// Custom text style for the main heading text.
+  final TextStyle? headingTextStyle;
+
+  /// Custom text style for the subtitle text.
+  final TextStyle? subtitleTextStyle;
+
+  /// Custom text style for the body text.
+  final TextStyle? bodyTextStyle;
+
+  /// Custom text style for the success body text.
+  final TextStyle? successBodyTextStyle;
+
+  /// Custom text style for the hint helper text.
+  final TextStyle? hintTextStyle;
+
+  /// Custom text style for the resend button.
+  final TextStyle? resendTextStyle;
+
+  /// Explicitly toggles dark or light theme colors.
+  /// If null, auto-detects theme based on [cardBackgroundColor] luminance.
+  final bool? isDark;
+
+  /// Custom text style for the entered digits in the OTP boxes.
+  final TextStyle? digitTextStyle;
+
   /// Creates a [LiquidOtpVerificationView] widget.
   const LiquidOtpVerificationView({
     super.key,
@@ -112,6 +144,16 @@ class LiquidOtpVerificationView extends StatefulWidget {
     this.subtitleText = 'Liquid Animation',
     this.bodyText = 'Verification Code',
     this.successBodyText = 'Verification Successful',
+    this.hintText = "Didn't receive? ",
+    this.resendText = 'Resend OTP',
+    this.isDark,
+    this.headingTextStyle,
+    this.subtitleTextStyle,
+    this.bodyTextStyle,
+    this.successBodyTextStyle,
+    this.hintTextStyle,
+    this.resendTextStyle,
+    this.digitTextStyle,
   });
 
   @override
@@ -128,7 +170,6 @@ class _LiquidOtpVerificationViewState extends State<LiquidOtpVerificationView>
   void initState() {
     super.initState();
 
-    // Checkmark Pop Animation: 0 -> 1.2 -> 1.0 (300ms, easeOutBack)
     _checkmarkController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
@@ -170,9 +211,108 @@ class _LiquidOtpVerificationViewState extends State<LiquidOtpVerificationView>
 
   @override
   Widget build(BuildContext context) {
+    final otpTheme = OtpTheme.of(context);
+
+    final rawCardBg = widget.cardBackgroundColor != const Color(0xFF1E293B)
+        ? widget.cardBackgroundColor
+        : (otpTheme?.cardBackgroundColor ?? widget.cardBackgroundColor);
+
+    final isDarkTheme = widget.isDark ?? (rawCardBg.computeLuminance() < 0.5);
+
+    final effectiveCardBg = widget.cardBackgroundColor != const Color(0xFF1E293B)
+        ? widget.cardBackgroundColor
+        : (otpTheme?.cardBackgroundColor ?? (isDarkTheme ? const Color(0xFF1E293B) : const Color(0xFFFFFFFF)));
+
+    final effectiveBoxBg = widget.boxBackgroundColor != const Color(0x14000000)
+        ? widget.boxBackgroundColor
+        : (otpTheme?.boxBackgroundColor ?? (isDarkTheme ? const Color(0x14000000) : const Color(0xFFF3F4F6)));
+
+    final effectiveInactiveBorder = widget.inactiveBorderColor != const Color(0x33FFFFFF)
+        ? widget.inactiveBorderColor
+        : (otpTheme?.defaultBorderColor ?? (isDarkTheme ? const Color(0x33FFFFFF) : const Color(0xFFE5E7EB)));
+
+    final effectiveHeadingTextColor = widget.headingTextColor != Colors.white
+        ? widget.headingTextColor
+        : (otpTheme?.headingTextColor ?? (isDarkTheme ? Colors.white : const Color(0xFF111827)));
+
+    final effectiveSubtitleTextColor = widget.subtitleTextColor != const Color(0x66FFFFFF)
+        ? widget.subtitleTextColor
+        : (isDarkTheme ? const Color(0x66FFFFFF) : const Color(0xFF6D5CE0));
+
+    final effectiveBodyTextColor = widget.bodyTextColor != const Color(0xB3FFFFFF)
+        ? widget.bodyTextColor
+        : (otpTheme?.bodyTextColor ?? (isDarkTheme ? const Color(0xB3FFFFFF) : const Color(0xFF374151)));
+
+    final effectiveHintTextColor = widget.hintTextColor != const Color(0x8AFFFFFF)
+        ? widget.hintTextColor
+        : (otpTheme?.hintTextStyle?.color ?? (isDarkTheme ? const Color(0x8AFFFFFF) : const Color(0xFF9CA3AF)));
+
+    final effectivePrimaryColor = widget.primaryColor != const Color(0xFF4F6EF7)
+        ? widget.primaryColor
+        : (otpTheme?.primaryColor ?? widget.primaryColor);
+
+    final effectiveSuccessColor = widget.successColor != const Color(0xFF22C55E)
+        ? widget.successColor
+        : (otpTheme?.successColor ?? widget.successColor);
+
+    final effectiveHeadingStyle = widget.headingTextStyle ??
+        otpTheme?.titleStyle ??
+        GoogleFonts.outfit(
+          fontSize: 24,
+          fontWeight: FontWeight.bold,
+          color: effectiveHeadingTextColor,
+        );
+
+    final effectiveSubtitleStyle = widget.subtitleTextStyle ??
+        otpTheme?.subtitleStyle ??
+        GoogleFonts.outfit(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: effectiveSubtitleTextColor,
+        );
+
+    final effectiveBodyStyle = widget.bodyTextStyle ??
+        otpTheme?.bodyStyle ??
+        GoogleFonts.outfit(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: effectiveBodyTextColor,
+        );
+
+    final effectiveSuccessBodyStyle = widget.successBodyTextStyle ??
+        otpTheme?.successTitleStyle ??
+        GoogleFonts.outfit(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: effectiveSuccessColor,
+        );
+
+    final effectiveHintStyle = widget.hintTextStyle ??
+        otpTheme?.hintTextStyle ??
+        GoogleFonts.outfit(
+          fontSize: 14,
+          color: effectiveHintTextColor,
+        );
+
+    final effectiveDigitStyle = widget.digitTextStyle ??
+        otpTheme?.digitTextStyle ??
+        GoogleFonts.outfit(
+          fontSize: widget.boxHeight * 0.4,
+          fontWeight: FontWeight.bold,
+          color: effectiveHeadingTextColor,
+        );
+
+    final effectiveResendStyle = widget.resendTextStyle ??
+        otpTheme?.resendTextStyle ??
+        GoogleFonts.outfit(
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+          color: effectivePrimaryColor,
+        );
+
     return Card(
       elevation: 8,
-      color: widget.cardBackgroundColor,
+      color: effectiveCardBg,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24.0),
       ),
@@ -182,7 +322,6 @@ class _LiquidOtpVerificationViewState extends State<LiquidOtpVerificationView>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Icon / Header Space (Fixed size so card height is static / doesn't bounce)
             SizedBox(
               height: 72,
               child: Center(
@@ -196,11 +335,11 @@ class _LiquidOtpVerificationViewState extends State<LiquidOtpVerificationView>
                             width: 60,
                             height: 60,
                             decoration: BoxDecoration(
-                              color: widget.successColor,
+                              color: effectiveSuccessColor,
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: widget.successColor.withValues(alpha: 0.4),
+                                  color: effectiveSuccessColor.withValues(alpha: 0.4),
                                   blurRadius: 16,
                                   spreadRadius: 2,
                                 ),
@@ -219,13 +358,13 @@ class _LiquidOtpVerificationViewState extends State<LiquidOtpVerificationView>
                           width: 54,
                           height: 54,
                           decoration: BoxDecoration(
-                            color: widget.primaryColor.withValues(alpha: 0.10),
+                            color: effectivePrimaryColor.withValues(alpha: 0.10),
                             shape: BoxShape.circle,
                           ),
                           alignment: Alignment.center,
                           child: Icon(
                             Icons.lock_outline_rounded,
-                            color: widget.primaryColor.withValues(alpha: 0.8),
+                            color: effectivePrimaryColor.withValues(alpha: 0.8),
                             size: 26,
                           ),
                         ),
@@ -234,31 +373,20 @@ class _LiquidOtpVerificationViewState extends State<LiquidOtpVerificationView>
             ),
             const SizedBox(height: 16),
 
-            // Heading Text
             Text(
               widget.headingText,
-              textAlign: Alignment.center.x == 0 ? TextAlign.center : TextAlign.start,
-              style: GoogleFonts.outfit(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: widget.headingTextColor,
-              ),
+              textAlign: TextAlign.center,
+              style: effectiveHeadingStyle,
             ),
             const SizedBox(height: 4),
 
-            // Subtitle Text
             Text(
               widget.subtitleText,
               textAlign: TextAlign.center,
-              style: GoogleFonts.outfit(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: widget.subtitleTextColor,
-              ),
+              style: effectiveSubtitleStyle,
             ),
             const SizedBox(height: 28),
 
-            // Body text with AnimatedSwitcher (Verification Code -> Verification Successful)
             Center(
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 250),
@@ -279,17 +407,12 @@ class _LiquidOtpVerificationViewState extends State<LiquidOtpVerificationView>
                 child: Text(
                   widget.isSuccess ? widget.successBodyText : widget.bodyText,
                   key: ValueKey<bool>(widget.isSuccess),
-                  style: GoogleFonts.outfit(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: widget.isSuccess ? widget.successColor : widget.bodyTextColor,
-                  ),
+                  style: widget.isSuccess ? effectiveSuccessBodyStyle : effectiveBodyStyle,
                 ),
               ),
             ),
             const SizedBox(height: 16),
 
-            // OTP Input
             LiquidOtpInput(
               length: widget.length,
               onCompleted: widget.onCompleted,
@@ -302,36 +425,29 @@ class _LiquidOtpVerificationViewState extends State<LiquidOtpVerificationView>
               boxHeight: widget.boxHeight,
               spacing: widget.spacing,
               borderRadius: widget.borderRadius,
-              activeBorderColor: widget.primaryColor,
-              inactiveBorderColor: widget.inactiveBorderColor,
-              completedFillColor: widget.primaryColor,
+              activeBorderColor: effectivePrimaryColor,
+              inactiveBorderColor: effectiveInactiveBorder,
+              completedFillColor: effectivePrimaryColor,
               errorColor: widget.errorColor,
-              successColor: widget.successColor,
-              boxBackgroundColor: widget.boxBackgroundColor,
+              successColor: effectiveSuccessColor,
+              boxBackgroundColor: effectiveBoxBg,
+              textStyle: effectiveDigitStyle,
             ),
             const SizedBox(height: 24),
 
-            // Didn't receive? Resend OTP
             if (!widget.isSuccess)
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    "Didn't receive? ",
-                    style: GoogleFonts.outfit(
-                      fontSize: 14,
-                      color: widget.hintTextColor,
-                    ),
+                    widget.hintText,
+                    style: effectiveHintStyle,
                   ),
                   GestureDetector(
                     onTap: widget.onResend,
                     child: Text(
-                      "Resend OTP",
-                      style: GoogleFonts.outfit(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: widget.primaryColor,
-                      ),
+                      widget.resendText,
+                      style: effectiveResendStyle,
                     ),
                   ),
                 ],

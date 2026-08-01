@@ -89,7 +89,6 @@ class _LiquidWaterBoxState extends State<LiquidWaterBox>
   void initState() {
     super.initState();
 
-    // Loop wave animation continuously (only if not already successful)
     _waveController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2000),
@@ -98,7 +97,6 @@ class _LiquidWaterBoxState extends State<LiquidWaterBox>
       _waveController.repeat();
     }
 
-    // Scale pop animation when character is entered
     _popController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 270),
@@ -120,20 +118,15 @@ class _LiquidWaterBoxState extends State<LiquidWaterBox>
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _popController,
-        // The character fades and scales in during the last 60% of the animation,
-        // giving time for the liquid level to rise first!
         curve: const Interval(0.4, 1.0, curve: Curves.easeOut),
       ),
     );
 
-    // Dynamic water level controller (fills from 1.0 (empty) to 0.25 (75% full))
     _waterLevelController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 380),
     );
 
-    // begin (1.08) keeps the surface just below the box so an empty box shows
-    // no liquid; end (0.25) fills to ~75% height.
     _waterLevelAnimation = Tween<double>(begin: 1.08, end: 0.25).animate(
       CurvedAnimation(
         parent: _waterLevelController,
@@ -145,7 +138,6 @@ class _LiquidWaterBoxState extends State<LiquidWaterBox>
       _waterLevelController.value = 1.0;
     }
 
-    // Color transition controllers
     _successController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
@@ -162,7 +154,6 @@ class _LiquidWaterBoxState extends State<LiquidWaterBox>
       _errorController.value = 1.0;
     }
 
-    // Initialize 6 random floating bubbles
     _bubbles = List.generate(6, (index) {
       return _createRandomBubble(isInitial: true);
     });
@@ -175,12 +166,11 @@ class _LiquidWaterBoxState extends State<LiquidWaterBox>
   }
 
   _Bubble _createRandomBubble({bool isInitial = false}) {
-    final radius = _random.nextDouble() * 1.8 + 1.2; // 1.2px to 3.0px
-    final speed = _random.nextDouble() * 0.5 + 0.35; // rising speed
-    final opacity = _random.nextDouble() * 0.45 + 0.15; // semi-transparent
+    final radius = _random.nextDouble() * 1.8 + 1.2;
+    final speed = _random.nextDouble() * 0.5 + 0.35;
+    final opacity = _random.nextDouble() * 0.45 + 0.15;
     final x = _random.nextDouble();
 
-    // Distribute y position randomly across height if initial; start at bottom if new
     final startY = isInitial
         ? _random.nextDouble() * (widget.boxHeight * 0.65) + (widget.boxHeight * 0.3)
         : widget.boxHeight;
@@ -196,7 +186,6 @@ class _LiquidWaterBoxState extends State<LiquidWaterBox>
 
   void _updateBubbles() {
     if (!mounted) return;
-    // Skip bubble updates when empty to optimize CPU usage
     if (widget.char.isEmpty && _waterLevelAnimation.value >= 0.94) {
       return;
     }
@@ -207,7 +196,6 @@ class _LiquidWaterBoxState extends State<LiquidWaterBox>
         final b = _bubbles[i];
         b.y -= b.speed * speedMultiplier;
 
-        // Reset bubble if it rises above the wave line
         if (b.y < waterSurfaceY - 4) {
           _bubbles[i] = _createRandomBubble();
         }
@@ -216,10 +204,9 @@ class _LiquidWaterBoxState extends State<LiquidWaterBox>
   }
 
   void _agitateBubbles() {
-    // Make wave turbulent and push bubbles down to create a "splash" visual effect
     for (final b in _bubbles) {
       b.y = math.min(widget.boxHeight, b.y + _random.nextDouble() * 15);
-      b.speed = b.speed * 1.4; // accelerate
+      b.speed = b.speed * 1.4;
     }
   }
 
@@ -239,7 +226,7 @@ class _LiquidWaterBoxState extends State<LiquidWaterBox>
     if (widget.isSuccess != oldWidget.isSuccess) {
       if (widget.isSuccess) {
         _successController.forward();
-        _waveController.stop(); // Stop wave animation on success to allow tests to settle
+        _waveController.stop();
       } else {
         _successController.reverse();
         _waveController.repeat();
@@ -268,7 +255,6 @@ class _LiquidWaterBoxState extends State<LiquidWaterBox>
 
   @override
   Widget build(BuildContext context) {
-    // 1. Calculate color interpolation based on success and error states
     Color borderBaseColor =
         widget.isFocused ? widget.activeBorderColor : widget.inactiveBorderColor;
 
@@ -284,26 +270,21 @@ class _LiquidWaterBoxState extends State<LiquidWaterBox>
       _errorController.value,
     )!;
 
-    // Ocean Blue default liquid
     final Color blueTop = const Color(0xFF2E90FA);
     final Color blueBottom = const Color(0xFF0745A3);
 
-    // Green success liquid
     final Color greenTop = widget.successColor.withValues(alpha: 0.85);
     final Color greenBottom = widget.successColor;
 
-    // Red error liquid
     final Color redTop = widget.errorColor.withValues(alpha: 0.85);
     final Color redBottom = widget.errorColor;
 
-    // Smooth color gradients lerping
     Color liquidTop = Color.lerp(blueTop, greenTop, _successController.value)!;
     liquidTop = Color.lerp(liquidTop, redTop, _errorController.value)!;
 
     Color liquidBottom = Color.lerp(blueBottom, greenBottom, _successController.value)!;
     liquidBottom = Color.lerp(liquidBottom, redBottom, _errorController.value)!;
 
-    // 2. Active glow shadow / Pulsing shadow during verification / Success shadow
     List<BoxShadow>? targetShadow;
     if ((widget.isFocused || widget.isVerifying) && !widget.isSuccess && !widget.isError) {
       final pulse = widget.isVerifying
@@ -326,10 +307,8 @@ class _LiquidWaterBoxState extends State<LiquidWaterBox>
       ];
     }
 
-    // 3. Dynamic Wave Amplitude based on keypress pop agitation
     double waveAmplitude = 3.5;
     if (_popController.isAnimating) {
-      // Create a temporary wave burst using a sine wave curve
       waveAmplitude = 3.5 + math.sin(_popController.value * math.pi) * 5.0;
     }
 
@@ -337,7 +316,6 @@ class _LiquidWaterBoxState extends State<LiquidWaterBox>
         ? _fadeAnimation.value
         : (widget.char.isNotEmpty ? 1.0 : 0.0);
 
-    // 4. Sloshing angle (slant) during loading/verification state
     final double slant = widget.isVerifying
         ? (math.sin(_waveController.value * 2 * math.pi) * 0.35)
         : 0.0;
@@ -365,7 +343,6 @@ class _LiquidWaterBoxState extends State<LiquidWaterBox>
             child: Stack(
               alignment: Alignment.center,
               children: [
-                // Custom Paint drawing the wavy water background, bubbles, and glossy reflections
                 Positioned.fill(
                   child: CustomPaint(
                     painter: _LiquidWaterPainter(
@@ -383,7 +360,6 @@ class _LiquidWaterBoxState extends State<LiquidWaterBox>
                   ),
                 ),
 
-                // Idle placeholder dot shown while the box is empty
                 if (widget.char.isEmpty)
                   Opacity(
                     opacity: (1.0 - digitOpacity).clamp(0.0, 1.0) *
@@ -400,7 +376,6 @@ class _LiquidWaterBoxState extends State<LiquidWaterBox>
                     ),
                   ),
 
-                // Center-positioned digit character
                 Opacity(
                   opacity: digitOpacity,
                   child: Text(
@@ -409,7 +384,9 @@ class _LiquidWaterBoxState extends State<LiquidWaterBox>
                         GoogleFonts.outfit(
                           fontSize: widget.boxHeight * 0.375,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          color: (widget.boxBackgroundColor.computeLuminance() > 0.5)
+                              ? const Color(0xFF111827)
+                              : Colors.white,
                         ),
                   ),
                 ),
@@ -423,8 +400,8 @@ class _LiquidWaterBoxState extends State<LiquidWaterBox>
 }
 
 class _Bubble {
-  double x; // 0.0 to 1.0 percentage of width
-  double y; // current y coordinate in pixels
+  double x;
+  double y;
   double radius;
   double speed;
   double opacity;
@@ -474,17 +451,14 @@ class _LiquidWaterPainter extends CustomPainter {
       bottomRight: borderRadius.bottomRight,
     );
 
-    // 1. Draw Beaker Container Background
     final bgPaint = Paint()
       ..color = boxBackgroundColor
       ..style = PaintingStyle.fill;
     canvas.drawRRect(rrect, bgPaint);
 
-    // Clip liquid drawings inside the rounded container
     canvas.save();
     canvas.clipRRect(rrect);
 
-    // 2. Draw Liquid Body with Sine Wave and Slant
     final waveHeight = size.height * waterLevel;
     final liquidPath = Path();
     liquidPath.moveTo(0, waveHeight + (0 - size.width / 2) * slant);
@@ -511,7 +485,6 @@ class _LiquidWaterPainter extends CustomPainter {
 
     canvas.drawPath(liquidPath, liquidPaint);
 
-    // 3. Draw Rising Bubbles (Clipped by water surface)
     final bubblePaint = Paint()..style = PaintingStyle.fill;
 
     for (final bubble in bubbles) {
@@ -522,14 +495,12 @@ class _LiquidWaterPainter extends CustomPainter {
       final waveYAtX =
           waveHeight + math.sin(bubbleX * frequency + wavePhase) * waveAmplitude + slantOffset;
 
-      // Only draw bubbles if they are physically inside the liquid (below wave surface)
       if (bubbleY > waveYAtX + bubble.radius) {
         bubblePaint.color = Colors.white.withValues(alpha: bubble.opacity);
         canvas.drawCircle(Offset(bubbleX, bubbleY), bubble.radius, bubblePaint);
       }
     }
 
-    // 4. Shiny Beaker Rim reflection / Glass highlight
     final highlightPaint = Paint()
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
@@ -552,7 +523,6 @@ class _LiquidWaterPainter extends CustomPainter {
 
     canvas.restore();
 
-    // 5. Draw Beaker Container Border (Overlay on top of clipped region)
     final borderPaint = Paint()
       ..color = borderColor
       ..style = PaintingStyle.stroke

@@ -1,6 +1,6 @@
 # Premium OTP Input
 
-A highly customizable, beautiful, and interactive OTP (One-Time Password) / PIN entry widget for Flutter featuring Lightning electric glow, Liquid water physics, and Motion animations.
+A highly customizable, beautiful, and interactive OTP (One-Time Password) / PIN entry widget for Flutter featuring **Sigil Arc Flow**, **Nexus Lattice Mesh**, **Lightning Electric Glow**, **Liquid Water Physics**, and **Motion Animations**.
 
 ## 🎬 Demo
 
@@ -34,42 +34,48 @@ A highly customizable, beautiful, and interactive OTP (One-Time Password) / PIN 
 | :---: | :---: | :---: | :---: | :---: |
 | ![Lightning Empty](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/lightning_empty.png) | ![Lightning Input](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/lightning_input.png) | ![Lightning Loading](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/lightning_loading.png) | ![Lightning Error](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/lightning_error.png) | ![Lightning Success](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/lightning_success.png) |
 
+### Nexus Animation
+| Input State | Neural Lattice Loading | Finale Burst | Success State |
+| :---: | :---: | :---: | :---: |
+| ![Nexus Input](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/nexus_input.png) | ![Nexus Loading](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/nexus_verifying_code.png) | ![Nexus Burst](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/nexus_burst.png) | ![Nexus Success](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/nexus_success.png) |
+
+### Sigil Arc Flow Animation
+| Input State | Cosmic Arc Loading | Autofill Suggestion | Success State |
+| :---: | :---: | :---: | :---: |
+| ![Sigil Input](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/sigil_input.png) | ![Sigil Loading](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/sigil_verifying.png) | ![Sigil Autofill](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/sigil_autofill.png) | ![Sigil Success](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/sigil_success.png) |
+
 ## Available Styles Explained
 
-### 1. Standard (`PremiumOtpInput`)
+### 1. Nexus (`NexusOtpVerificationView`)
+A sheet-style neural lattice field with dynamic node physics.
+- **Neural Lattice Loading**: During verification, input nodes break out of the line and expand into a 2x2 connected laser grid.
+- **Interconnected Wires**: Laser beams connect neighbor nodes while orbital arcs spin on active nodes.
+- **Lattice Finale**: On success, the figure collapses into one node that bursts into shards around a checkmark.
+
+### 2. Sigil (`SigilOtpVerificationView`)
+A cosmic, high-end arc flow style featuring glowing slots and interactive autofill bubbles.
+- **Cosmic Arc Flow**: Dark-glowing cosmic slots with active arc animations and dynamic autofill toast bubbles.
+- **Resend Countdown**: Integrated resend timer with custom countdown builders.
+
+### 3. Standard (`PremiumOtpInput`)
 The classic, highly customizable OTP input. Perfect for clean and minimal designs.
 - **Secure PIN Entry**: Supports obscuring text with custom characters (dots, stars, hearts, etc.).
 - **Micro-Animations**: Smooth focus transitions (scale/slide) and digit entry effects (fade/scale).
-- **Dynamic States**: Easily toggle between default, active, loading, error, and success borders.
 
-### 2. Liquid (`LiquidOtpVerificationView`)
+### 4. Liquid (`LiquidOtpVerificationView`)
 A playful and organic style where the input boxes dynamically fill up with water-like waves as the user types.
-- **Wave Physics**: Real-time animated liquid waves fill each box.
-- **State Colors**: The liquid turns into a red wave for error states and a green wave for success states.
-- **Highly Engaging**: Creates a fun, interactive, and modern user experience.
 
-### 3. Motion (`MotionOtpVerificationView`)
-An elegant, Instagram-style motion choreography designed to wow the user.
-- **Scattered Orbit (Loading)**: When verifying, the input boxes physically scatter out of their row and form a spinning, orbiting circle.
-- **Glowing Finale (Success)**: Upon success, the boxes collapse into a single center box, surrounded by a softly glowing and pulsing success ring with a checkmark.
-- **Premium Feel**: Ideal for apps that want to turn the boring "verification waiting time" into a delightful animation.
+### 5. Motion (`MotionOtpVerificationView`)
+An elegant motion choreography where input boxes scatter out into an orbiting circle during verification.
 
-### 4. Lightning (`LightningOtpVerificationView`)
-An electric style where every digit ignites its box with a burning, flickering outline.
-- **Charged Boxes**: The outline of each filled box crawls and burns with a live discharge, and a bolt bridges every pair of adjacent filled boxes.
-- **Spark Loader**: While verifying, a bright spark runs around every box outline instead of a separate spinner.
-- **Merge Finale**: On success the charge surges, the boxes fly together and merge into a single green box with a glowing check mark that keeps pulsing.
+### 6. Lightning (`LightningOtpVerificationView`)
+An electric style where every digit ignites its box with a burning, flickering outline and live discharge sparks.
 
 ## Features
 
-- **Four Distinct Styles**: Choose between the Standard `PremiumOtpInput`, the playful `LiquidOtpVerificationView`, the elegant `MotionOtpVerificationView`, or the electric `LightningOtpVerificationView`.
-- **Rich Micro-Animations**: Smooth scale/fade/slide transitions on digit entry, active cursor border highlight, and box focus scaling.
-- **Customizable Animation Styles**:
-  - Choose between `scale`, `fade`, `slide`, or `none` for digit entry.
-  - Choose between `bounce`, `scale`, `fade`, or `none` for the success screen transition.
-- **Secure Obscuring / PIN Mode**: Easily hide/obscure typed characters with customizable obscuring characters (`●`, `*`, etc.).
-- **Dynamic States**: Built-in verification loading indicators, error styling, and success checks (complete with checkmark drawing animations).
-- **Extensively Customizable**: Adjust colors, borders, borderRadius, font styles, dot sizes, padding, spacing, and sizes.
+- **Six Distinct Styles**: `PremiumOtpInput`, `SigilOtpVerificationView`, `NexusOtpVerificationView`, `LiquidOtpVerificationView`, `MotionOtpVerificationView`, and `LightningOtpVerificationView`.
+- **Light & Dark Theme Adaptation**: Universal `isDark` support across all views with background luminance auto-detection.
+- **100% Parameterizable Copy & Styles**: Total control over every title, subtitle, footer text, button label, and `TextStyle`.
 
 ---
 
@@ -79,14 +85,14 @@ Add the package dependency to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  premium_otp_input: ^0.2.0
+  premium_otp_input: ^0.3.0
 ```
 
 ---
 
 ## Usage
 
-Here are quick examples showing the options in action. The package provides 4 main widgets: `PremiumOtpInput`, `LiquidOtpVerificationView`, `MotionOtpVerificationView`, and `LightningOtpVerificationView`.
+Here are quick examples showing the options in action. The package provides 5 main widgets: `PremiumOtpInput`, `LiquidOtpVerificationView`, `MotionOtpVerificationView`, `LightningOtpVerificationView`, and `NexusOtpVerificationView`.
 
 ### 1. Standard Premium OTP Input
 
@@ -250,6 +256,44 @@ LightningOtpInput(
 
 ---
 
+### 5. Nexus Lattice Verification View
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:premium_otp_input/premium_otp_input.dart';
+
+// Inside your build method:
+NexusOtpVerificationView(
+  length: 4,
+  isVerifying: _isVerifying,
+  isSuccess: _isSuccess,
+  isError: _isError,
+  onCompleted: (value) {
+    // Trigger verification
+  },
+  onResend: () {
+    // Handle OTP resend
+  },
+)
+```
+
+Use `NexusOtpInput` directly for the bare field:
+
+```dart
+NexusOtpInput(
+  length: 4,
+  showLoadingAnimation: _isVerifying,
+  showSuccessAnimation: _isSuccess,
+  isError: _isError,
+  showLinks: true,   // wires between the lattice nodes
+  particleCount: 26, // shards thrown by the verified burst
+  onCompleted: (value) {},
+  onSuccessAnimationCompleted: () {},
+)
+```
+
+---
+
 ## Configuration Properties
 
 | Parameter | Type | Default | Description |
@@ -296,3 +340,28 @@ LightningOtpInput(
 | `successTitle` / `successSubtitle` | `String` | `'Verified Successfully'` / `'Your phone number has been verified'` | Card copy after the finale. |
 | `verifyingLabel` | `String` | `'Electric flow active'` | Footer label while verifying. |
 | `verifiedLabel` | `String` | `'Verified and secure'` | Footer label after the finale. |
+
+### Nexus-specific Properties
+
+`NexusOtpInput` / `NexusOtpVerificationView` share the state flags above
+(`isSuccess`, `isError`, `isVerifying`, `length`, `boxHeight`, `spacing`,
+`borderRadius`) and add:
+
+| Parameter | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `accentColor` | `Color` | `Red (0xFFFF453A)` | Color of the glow, the lit borders and the caret. |
+| `borderColor` | `Color` | `(0xFF34343A)` | Color of the resting hairline border. |
+| `linkColor` | `Color` | `(0xFF52525B)` | Color of the wires drawn between lattice nodes. |
+| `showLinks` | `bool` | `true` | Draws the wires between lattice nodes (`NexusOtpInput`). |
+| `particleCount` | `int` | `26` | Number of shards thrown by the verified burst. |
+| `latticeNodeScale` | `double` | `0.62` | Lattice node size, as a fraction of `boxHeight`. |
+| `latticeGapScale` | `double` | `0.5` | Gap between lattice nodes, as a fraction of the node size. |
+| `showCaret` | `bool` | `true` | Draws the breathing caret in the active node. |
+| `showHandle` | `bool` | `true` | Draws the grabber bar at the top of the sheet. |
+| `onSuccessAnimationCompleted` | `VoidCallback?` | `null` | Fired once the lattice finale finishes. |
+| `title` / `subtitle` | `String` | `"Let's verify your number"` / auto | Sheet copy while entering the code. |
+| `successTitle` / `successSubtitle` | `String` | `'Verified Successfully'` / `'Your number has been verified.'` | Sheet copy after the finale. |
+| `verifyingLabel` / `verifiedLabel` | `String` | `'Verifying your code'` / `'Verified and Secure'` | Footer labels. |
+
+Colors and text styles left null fall back to the nearest `OtpTheme` before the
+dark defaults.

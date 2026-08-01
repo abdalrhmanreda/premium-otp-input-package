@@ -71,18 +71,10 @@ class LightningOtpBox extends StatefulWidget {
 
 class _LightningOtpBoxState extends State<LightningOtpBox>
     with TickerProviderStateMixin {
-  /// Charge up when a digit arrives, discharge when it is deleted.
   late AnimationController _ignite;
-
-  /// Smooth transition of the focus border.
   late AnimationController _focus;
-
-  /// Free running edge crawl, slightly different per box.
   late AnimationController _flicker;
-
-  /// Spark travelling around the outline while verifying.
   late AnimationController _spark;
-
   late Animation<double> _pop;
 
   @override
@@ -164,13 +156,14 @@ class _LightningOtpBoxState extends State<LightningOtpBox>
     return AnimatedBuilder(
       animation: Listenable.merge([_ignite, _focus, _flicker, _spark]),
       builder: (context, _) {
-        // A focused empty box only hints at the discharge; a filled one burns.
         final energy = math.max(_ignite.value, _focus.value * 0.18);
         final baseStyle = widget.textStyle ??
             TextStyle(
               fontSize: widget.height * 0.42,
               fontWeight: FontWeight.bold,
-              color: const Color(0xFF111827),
+              color: (widget.boxBackgroundColor.computeLuminance() > 0.5)
+                  ? const Color(0xFF111827)
+                  : Colors.white,
             );
 
         return Transform.scale(
@@ -224,8 +217,6 @@ class _LightningOtpBoxState extends State<LightningOtpBox>
       return const SizedBox.shrink();
     }
 
-    // Square wave off the flicker phase, so the caret blinks without needing
-    // yet another controller.
     final visible = math.sin(2 * math.pi * _flicker.value) > 0;
     return Opacity(
       opacity: visible ? _focus.value : 0.0,
@@ -241,21 +232,12 @@ class _LightningOtpBoxState extends State<LightningOtpBox>
   }
 }
 
-/// The electric bridge drawn in the gap between two charged boxes.
 class LightningOtpLink extends StatefulWidget {
-  /// Width of the gap between the two boxes.
   final double width;
-
-  /// Height of the boxes the bolt connects.
   final double height;
-
-  /// Whether the bolt is currently lit.
   final bool isActive;
-
-  /// Color of the discharge.
   final Color glowColor;
 
-  /// Creates a [LightningOtpLink].
   const LightningOtpLink({
     super.key,
     required this.width,

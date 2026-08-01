@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'motion_otp_input.dart';
 import 'motion_loading_indicator.dart';
+import '../theme/otp_theme.dart';
 
 /// A premium verification view that implements the full "Instagram style"
 /// motion OTP animation sequence.
@@ -32,6 +33,43 @@ class MotionOtpVerificationView extends StatefulWidget {
   final Color headingTextColor;
   final Color bodyTextColor;
 
+  /// Headline title text.
+  final String title;
+
+  /// Subtitle body text.
+  final String subtitle;
+
+  /// Label shown after verification completes.
+  final String verifiedLabel;
+
+  /// Hint label before resend action.
+  final String resendHint;
+
+  /// Label of the resend action.
+  final String resendLabel;
+
+  /// Custom text style for the title.
+  final TextStyle? titleStyle;
+
+  /// Custom text style for the subtitle.
+  final TextStyle? subtitleStyle;
+
+  /// Custom text style for the verified label.
+  final TextStyle? verifiedLabelStyle;
+
+  /// Custom text style for the resend hint.
+  final TextStyle? resendHintStyle;
+
+  /// Custom text style for the resend label button.
+  final TextStyle? resendLabelStyle;
+
+  /// Explicitly toggles dark or light theme colors.
+  /// If null, auto-detects theme based on [cardBackgroundColor] luminance.
+  final bool? isDark;
+
+  /// Custom text style for digits in OTP boxes.
+  final TextStyle? digitTextStyle;
+
   const MotionOtpVerificationView({
     super.key,
     this.length = 4,
@@ -54,6 +92,18 @@ class MotionOtpVerificationView extends StatefulWidget {
     this.errorColor = const Color(0xFFEF5350),
     this.headingTextColor = const Color(0xFF111827),
     this.bodyTextColor = const Color(0xFF374151),
+    this.title = "Let's verify your number",
+    this.subtitle = "We've sent an SMS with an activation code to your phone.",
+    this.verifiedLabel = "Verified & Secured",
+    this.resendHint = "Didn't receive code? ",
+    this.resendLabel = "Resend",
+    this.isDark,
+    this.titleStyle,
+    this.subtitleStyle,
+    this.verifiedLabelStyle,
+    this.resendHintStyle,
+    this.resendLabelStyle,
+    this.digitTextStyle,
   });
 
   @override
@@ -80,12 +130,72 @@ class _MotionOtpVerificationViewState extends State<MotionOtpVerificationView> {
 
   @override
   Widget build(BuildContext context) {
+    final otpTheme = OtpTheme.of(context);
+
+    final rawCardBg = widget.cardBackgroundColor != const Color(0xFFffffff)
+        ? widget.cardBackgroundColor
+        : (otpTheme?.cardBackgroundColor ?? widget.cardBackgroundColor);
+
+    final isDarkTheme = widget.isDark ?? (rawCardBg.computeLuminance() < 0.5);
+
+    final effectiveCardBg = widget.cardBackgroundColor != const Color(0xFFffffff)
+        ? widget.cardBackgroundColor
+        : (otpTheme?.cardBackgroundColor ?? (isDarkTheme ? const Color(0xFF1E293B) : const Color(0xFFFFFFFF)));
+
+    final effectiveBoxBg = widget.boxBackgroundColor != const Color(0xFFF3F4F6)
+        ? widget.boxBackgroundColor
+        : (otpTheme?.boxBackgroundColor ?? (isDarkTheme ? const Color(0x14000000) : const Color(0xFFF3F4F6)));
+
+    final effectiveInactiveBorder = widget.inactiveBorderColor != const Color(0xFFE5E7EB)
+        ? widget.inactiveBorderColor
+        : (otpTheme?.defaultBorderColor ?? (isDarkTheme ? const Color(0x33FFFFFF) : const Color(0xFFE5E7EB)));
+
+    final effectiveHeadingTextColor = widget.headingTextColor != const Color(0xFF111827)
+        ? widget.headingTextColor
+        : (otpTheme?.headingTextColor ?? (isDarkTheme ? Colors.white : const Color(0xFF111827)));
+
+    final effectiveBodyTextColor = widget.bodyTextColor != const Color(0xFF374151)
+        ? widget.bodyTextColor
+        : (otpTheme?.bodyTextColor ?? (isDarkTheme ? const Color(0xB3FFFFFF) : const Color(0xFF374151)));
+
+    final effectivePrimaryColor = widget.primaryColor != const Color(0xFF3B82F6)
+        ? widget.primaryColor
+        : (otpTheme?.primaryColor ?? widget.primaryColor);
+
+    final effectiveSuccessColor = widget.successColor != const Color(0xFF22C55E)
+        ? widget.successColor
+        : (otpTheme?.successColor ?? widget.successColor);
+
+    final effectiveTitleStyle = widget.titleStyle ??
+        otpTheme?.titleStyle ??
+        GoogleFonts.outfit(
+          fontSize: 24,
+          fontWeight: FontWeight.bold,
+          color: effectiveHeadingTextColor,
+        );
+
+    final effectiveSubtitleStyle = widget.subtitleStyle ??
+        otpTheme?.subtitleStyle ??
+        GoogleFonts.outfit(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: effectiveBodyTextColor,
+        );
+
+    final effectiveDigitStyle = widget.digitTextStyle ??
+        otpTheme?.digitTextStyle ??
+        GoogleFonts.outfit(
+          fontSize: widget.boxHeight * 0.4,
+          fontWeight: FontWeight.bold,
+          color: effectiveHeadingTextColor,
+        );
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 400),
       curve: Curves.easeInOutCubic,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       decoration: BoxDecoration(
-        color: widget.cardBackgroundColor,
+        color: effectiveCardBg,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
@@ -100,8 +210,6 @@ class _MotionOtpVerificationViewState extends State<MotionOtpVerificationView> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Heading fades away while the boxes celebrate, but keeps its space
-          // so the ring can expand into it.
           IgnorePointer(
             ignoring: widget.isSuccess,
             child: AnimatedOpacity(
@@ -112,23 +220,15 @@ class _MotionOtpVerificationViewState extends State<MotionOtpVerificationView> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    "Let's verify your number",
+                    widget.title,
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.outfit(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: widget.headingTextColor,
-                    ),
+                    style: effectiveTitleStyle,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    "We've sent an SMS with an activation code to your phone.",
+                    widget.subtitle,
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.outfit(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: widget.bodyTextColor,
-                    ),
+                    style: effectiveSubtitleStyle,
                   ),
                 ],
               ),
@@ -150,18 +250,14 @@ class _MotionOtpVerificationViewState extends State<MotionOtpVerificationView> {
             borderRadius: widget.borderRadius,
             activeBorderColor: widget.isError
                 ? widget.errorColor
-                : widget.primaryColor,
-            inactiveBorderColor: widget.inactiveBorderColor,
-            boxBackgroundColor: widget.boxBackgroundColor,
+                : effectivePrimaryColor,
+            inactiveBorderColor: effectiveInactiveBorder,
+            boxBackgroundColor: effectiveBoxBg,
             showLoadingAnimation: widget.isVerifying,
             showSuccessAnimation: widget.isSuccess,
-            successColor: widget.successColor,
+            successColor: effectiveSuccessColor,
             onSuccessAnimationCompleted: _onCelebrationCompleted,
-            textStyle: GoogleFonts.outfit(
-              fontSize: widget.boxHeight * 0.4,
-              fontWeight: FontWeight.bold,
-              color: widget.headingTextColor,
-            ),
+            textStyle: effectiveDigitStyle,
           ),
           AnimatedContainer(
             duration: const Duration(milliseconds: 400),
@@ -186,7 +282,7 @@ class _MotionOtpVerificationViewState extends State<MotionOtpVerificationView> {
                   ),
                 );
               },
-              child: _buildFooter(),
+              child: _buildFooter(otpTheme, effectiveBodyTextColor),
             ),
           ),
         ],
@@ -194,35 +290,58 @@ class _MotionOtpVerificationViewState extends State<MotionOtpVerificationView> {
     );
   }
 
-  Widget _buildFooter() {
+  Widget _buildFooter(OtpThemeData? otpTheme, Color bodyTextColor) {
+    final effectiveSuccessColor = widget.successColor != const Color(0xFF22C55E)
+        ? widget.successColor
+        : (otpTheme?.successColor ?? widget.successColor);
+
+    final effectivePrimaryColor = widget.primaryColor != const Color(0xFF3B82F6)
+        ? widget.primaryColor
+        : (otpTheme?.primaryColor ?? widget.primaryColor);
+
+    final effectiveVerifiedStyle = widget.verifiedLabelStyle ??
+        otpTheme?.verifiedLabelStyle ??
+        GoogleFonts.outfit(
+          fontSize: 15,
+          fontWeight: FontWeight.bold,
+          color: effectiveSuccessColor,
+        );
+
+    final effectiveResendHintStyle = widget.resendHintStyle ??
+        otpTheme?.hintTextStyle ??
+        GoogleFonts.outfit(fontSize: 14, color: bodyTextColor);
+
+    final effectiveResendLabelStyle = widget.resendLabelStyle ??
+        otpTheme?.resendTextStyle ??
+        GoogleFonts.outfit(
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+          color: effectivePrimaryColor,
+        );
+
     if (_showVerifiedLabel && widget.isSuccess) {
       return Row(
         key: const ValueKey('verified'),
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
-            "Verified & Secured",
-            style: GoogleFonts.outfit(
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-              color: widget.successColor,
-            ),
+            widget.verifiedLabel,
+            style: effectiveVerifiedStyle,
           ),
           const SizedBox(width: 6),
-          Icon(Icons.lock_rounded, size: 15, color: widget.successColor),
+          Icon(Icons.lock_rounded, size: 15, color: effectiveSuccessColor),
         ],
       );
     }
 
     if (widget.isSuccess) {
-      // The choreography is still playing; keep the footer empty.
       return const SizedBox.shrink(key: ValueKey('empty'));
     }
 
     if (widget.isVerifying) {
       return Center(
         key: const ValueKey('verifying'),
-        child: MotionLoadingIndicator(size: 50.0, color: widget.primaryColor),
+        child: MotionLoadingIndicator(size: 50.0, color: effectivePrimaryColor),
       );
     }
 
@@ -231,18 +350,14 @@ class _MotionOtpVerificationViewState extends State<MotionOtpVerificationView> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
-          "Didn't receive code? ",
-          style: GoogleFonts.outfit(fontSize: 14, color: widget.bodyTextColor),
+          widget.resendHint,
+          style: effectiveResendHintStyle,
         ),
         GestureDetector(
           onTap: widget.onResend,
           child: Text(
-            "Resend",
-            style: GoogleFonts.outfit(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: widget.primaryColor,
-            ),
+            widget.resendLabel,
+            style: effectiveResendLabelStyle,
           ),
         ),
       ],

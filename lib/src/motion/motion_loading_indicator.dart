@@ -76,7 +76,6 @@ class _MotionLoadingPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 2;
-    // We want the small circles to sit inside the bounds
     final dotRadius = size.width * 0.08;
     final ringRadius = radius - dotRadius;
 
@@ -85,26 +84,18 @@ class _MotionLoadingPainter extends CustomPainter {
     final paint = Paint()..style = PaintingStyle.stroke..strokeWidth = 1.5;
 
     for (int i = 0; i < dotCount; i++) {
-      // Angle for the dot (starting from top, going clockwise)
       final angle = (i * 2 * math.pi / dotCount) - (math.pi / 2);
       
       final dx = center.dx + ringRadius * math.cos(angle);
       final dy = center.dy + ringRadius * math.sin(angle);
       
-      // Calculate opacity/scale pulse based on progress
-      // progress goes from 0.0 to 1.0. 
-      // Dot i should be at peak when progress == i / dotCount
       double distance = (progress - (i / dotCount)).abs();
-      // Handle wrap-around
       if (distance > 0.5) distance = 1.0 - distance;
       
-      // distance is now between 0.0 and 0.5. 
-      // We want opacity 1.0 when distance is 0, fading to 0.3 when distance is 0.5
       final double intensity = math.max(0.0, 1.0 - (distance * 2));
       
       paint.color = color.withValues(alpha: 0.2 + 0.8 * intensity);
       
-      // We can also scale the dot radius slightly
       final currentDotRadius = dotRadius * (0.8 + 0.4 * intensity);
       
       canvas.drawCircle(Offset(dx, dy), currentDotRadius, paint);

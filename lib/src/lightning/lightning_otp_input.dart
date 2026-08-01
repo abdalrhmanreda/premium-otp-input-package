@@ -114,16 +114,9 @@ class _LightningOtpInputState extends State<LightningOtpInput>
   late FocusNode _focusNode;
   bool _isFocused = false;
 
-  /// Surge, merge into the center box, draw the check.
   late AnimationController _finale;
-
-  /// Soft breathing of the verified box once the finale is done.
   late AnimationController _pulse;
-
-  /// Edge crawl of the boxes drawn during the finale.
   late AnimationController _flicker;
-
-  /// Horizontal shake played when [LightningOtpInput.isError] turns true.
   late AnimationController _shake;
 
   @override
@@ -171,7 +164,6 @@ class _LightningOtpInputState extends State<LightningOtpInput>
       _flicker.repeat();
       _finale.forward(from: 0.0);
     } else if (!widget.showSuccessAnimation && oldWidget.showSuccessAnimation) {
-      // Full reset (e.g. resend flow).
       _finale.reset();
       _pulse.stop();
       _pulse.reset();
@@ -213,8 +205,6 @@ class _LightningOtpInputState extends State<LightningOtpInput>
 
   void _onTextChange() => setState(() {});
 
-  /// Maps the timeline value [t] onto a 0..1 progress inside
-  /// [start]..[end], shaped by [curve].
   double _phase(double t, double start, double end,
       [Curve curve = Curves.linear]) {
     final v = ((t - start) / (end - start)).clamp(0.0, 1.0);
@@ -242,7 +232,6 @@ class _LightningOtpInputState extends State<LightningOtpInput>
         alignment: Alignment.center,
         clipBehavior: Clip.none,
         children: [
-          // Hidden TextField driving the whole widget.
           SizedBox(
             width: 0,
             height: 0,
@@ -313,7 +302,6 @@ class _LightningOtpInputState extends State<LightningOtpInput>
                             key: ValueKey('lightning_link_$i'),
                             width: widget.spacing,
                             height: widget.boxHeight,
-                            // Lit only once both neighbours hold a digit.
                             isActive: currentText.length > i + 1,
                             glowColor: _activeGlow,
                           )
@@ -346,8 +334,6 @@ class _LightningOtpInputState extends State<LightningOtpInput>
     );
   }
 
-  /// The success finale: the charged boxes surge, fly together and merge into
-  /// a single verified box.
   Widget _buildFinale(double totalWidth, double boxWidth, String text) {
     final n = widget.length;
     final centerX = totalWidth / 2;
@@ -365,7 +351,6 @@ class _LightningOtpInputState extends State<LightningOtpInput>
         final checkT = _phase(f, 0.58, 1.0, Curves.easeOut);
         final pulse = 1.0 + 0.04 * _pulse.value;
 
-        // The amber discharge turns green as the boxes converge.
         final glow = Color.lerp(
           _activeGlow,
           widget.successColor,
@@ -374,7 +359,6 @@ class _LightningOtpInputState extends State<LightningOtpInput>
 
         final children = <Widget>[];
 
-        // The travelling boxes.
         if (fade < 1.0) {
           for (int i = 0; i < n; i++) {
             final char = i < text.length ? text[i] : '';
@@ -438,7 +422,6 @@ class _LightningOtpInputState extends State<LightningOtpInput>
           }
         }
 
-        // The single verified box everything merges into.
         if (coreT > 0) {
           children.add(
             Positioned(

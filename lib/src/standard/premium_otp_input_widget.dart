@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'animated_checkmark.dart';
-import 'border_loading_painter.dart';
+import '../common/animated_checkmark.dart';
+import '../common/border_loading_painter.dart';
+import '../theme/otp_theme.dart';
 
 /// Animation style applied to character entry.
 enum OtpEntryAnimationStyle {
@@ -242,7 +243,6 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
   @override
   void dispose() {
     _focusNode.removeListener(_onFocusChange);
-    // Only dispose if created internally
     if (widget.focusNode == null) {
       _focusNode.dispose();
     }
@@ -266,10 +266,40 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
 
   @override
   Widget build(BuildContext context) {
+    final otpTheme = OtpTheme.of(context);
     final currentText = _controller.text;
     final activeIndex = currentText.length.clamp(0, widget.length - 1);
-    final spacing = widget.spacing;
-    final boxHeight = widget.boxHeight;
+    final spacing = otpTheme?.spacing ?? widget.spacing;
+    final boxHeight = otpTheme?.boxHeight ?? widget.boxHeight;
+    final borderRadius = otpTheme?.borderRadius ?? widget.borderRadius;
+
+    final effectiveActiveBorder = widget.activeBorderColor != const Color(0xFFF97316)
+        ? widget.activeBorderColor
+        : (otpTheme?.activeBorderColor ?? widget.activeBorderColor);
+
+    final effectiveDefaultBorder = widget.defaultBorderColor != const Color(0x1FFFFFFF)
+        ? widget.defaultBorderColor
+        : (otpTheme?.defaultBorderColor ?? widget.defaultBorderColor);
+
+    final effectiveSuccessColor = widget.successColor != const Color(0xFF22C55E)
+        ? widget.successColor
+        : (otpTheme?.successColor ?? widget.successColor);
+
+    final effectiveErrorColor = widget.errorColor != const Color(0xFFEF5350)
+        ? widget.errorColor
+        : (otpTheme?.errorColor ?? widget.errorColor);
+
+    final effectiveBoxBg = widget.boxBackgroundColor != const Color(0x801E293B)
+        ? widget.boxBackgroundColor
+        : (otpTheme?.boxBackgroundColor ?? widget.boxBackgroundColor);
+
+    final effectiveTextStyle = widget.textStyle ??
+        otpTheme?.digitTextStyle ??
+        GoogleFonts.outfit(
+          fontSize: boxHeight * 0.375,
+          fontWeight: FontWeight.bold,
+          color: Colors.white,
+        );
 
     Widget content = GestureDetector(
       onTap: () {
@@ -281,7 +311,6 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
       child: Stack(
         alignment: Alignment.center,
         children: [
-          // 1. Hidden TextField to capture input (only active when not successful)
           if (!widget.isSuccess)
             SizedBox(
               width: 0,
@@ -312,7 +341,6 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
               ),
             ),
 
-          // 2. AnimatedSwitcher to transition from 6 boxes to a single green-glowing checkmark box
           AnimatedSwitcher(
             duration: widget.successAnimationStyle == OtpSuccessAnimationStyle.none
                 ? Duration.zero
@@ -336,20 +364,18 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
             child: widget.isSuccess
                 ? Container(
                     key: const ValueKey('success_checkmark_box'),
-                    width: widget.boxHeight,
-                    height: widget.boxHeight,
+                    width: boxHeight,
+                    height: boxHeight,
                     decoration: BoxDecoration(
-                      color: widget.boxBackgroundColor,
-                      borderRadius: BorderRadius.circular(
-                        widget.borderRadius,
-                      ),
+                      color: effectiveBoxBg,
+                      borderRadius: BorderRadius.circular(borderRadius),
                       border: Border.all(
-                        color: widget.successColor,
+                        color: effectiveSuccessColor,
                         width: 2.0,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: widget.successColor.withValues(alpha: 0.3),
+                          color: effectiveSuccessColor.withValues(alpha: 0.3),
                           blurRadius: 16,
                           spreadRadius: 2,
                         ),
@@ -373,24 +399,17 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
                           (totalWidth - (widget.length - 1) * spacing) /
                           widget.length;
 
-                      // Border colors & glows
                       final accentColor = widget.isError
-                          ? widget.errorColor
-                          : widget.activeBorderColor;
+                          ? effectiveErrorColor
+                          : effectiveActiveBorder;
 
-                      final activeBorderGlow =
-                          (widget.isError
-                                  ? widget.errorColor
-                                  : widget.activeBorderColor)
-                              .withValues(alpha: 0.35);
+                      final activeBorderGlow = accentColor.withValues(alpha: 0.35);
 
                       return SizedBox(
-                        height:
-                            boxHeight + 10, // Extra height for scaling room
+                        height: boxHeight + 10,
                         child: Stack(
                           clipBehavior: Clip.none,
                           children: [
-                            // Bottom Layer: Static Box Containers
                             AnimatedBuilder(
                               animation: _loadingController,
                               builder: (context, child) {
@@ -406,11 +425,9 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
                                     final isBoxActive =
                                         _isFocused && (index == activeIndex);
 
-                                    // Determine border color for individual static boxes
-                                    Color boxBorderColor =
-                                        widget.defaultBorderColor;
+                                    Color boxBorderColor = effectiveDefaultBorder;
                                     if (widget.isError) {
-                                      boxBorderColor = widget.errorColor;
+                                      boxBorderColor = effectiveErrorColor;
                                     }
 
                                     return SizedBox(
@@ -434,8 +451,7 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
                                                       .loadingBorderColor,
                                                   strokeWidth: widget
                                                       .loadingBorderStrokeWidth,
-                                                  borderRadius:
-                                                      widget.borderRadius,
+                                                  borderRadius: borderRadius,
                                                 )
                                               : null,
                                           child: AnimatedContainer(
@@ -444,11 +460,10 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
                                             ),
                                             height: boxHeight,
                                             decoration: BoxDecoration(
-                                              color:
-                                                  widget.boxBackgroundColor,
+                                              color: effectiveBoxBg,
                                               borderRadius:
                                                   BorderRadius.circular(
-                                                    widget.borderRadius,
+                                                    borderRadius,
                                                   ),
                                               border: Border.all(
                                                 color: boxBorderColor,
@@ -513,19 +528,7 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
                                                       key: ValueKey<String>(
                                                         '${index}_$char',
                                                       ),
-                                                      style:
-                                                          widget.textStyle ??
-                                                          GoogleFonts.outfit(
-                                                            fontSize:
-                                                                widget
-                                                                    .boxHeight *
-                                                                0.375,
-                                                            fontWeight:
-                                                                FontWeight
-                                                                    .bold,
-                                                            color:
-                                                                Colors.white,
-                                                          ),
+                                                      style: effectiveTextStyle,
                                                     )
                                                   : Container(
                                                       key: ValueKey<String>(
@@ -553,7 +556,6 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
                               },
                             ),
 
-                            // Top Layer: Sliding Active Border Highlight
                             if (_isFocused && !widget.isError)
                               AnimatedPositioned(
                                 duration: widget.animateActiveBorder
@@ -575,7 +577,7 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
                                     child: Container(
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(
-                                          widget.borderRadius,
+                                          borderRadius,
                                         ),
                                         border: Border.all(
                                           color: accentColor,

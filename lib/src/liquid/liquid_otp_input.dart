@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'border_loading_painter.dart';
+import '../common/border_loading_painter.dart';
 import 'liquid_water_box.dart';
 
 /// A premium OTP/PIN input widget featuring the "Liquid Animation" style.
@@ -81,7 +81,7 @@ class LiquidOtpInput extends StatefulWidget {
     this.completedFillColor = const Color(0xFF4F6EF7),
     this.errorColor = const Color(0xFFEF5350),
     this.successColor = const Color(0xFF22C55E),
-    this.boxBackgroundColor = const Color(0x0D000000), // Very light dark tint
+    this.boxBackgroundColor = const Color(0x0D000000),
     this.textStyle,
   });
 
@@ -95,11 +95,8 @@ class _LiquidOtpInputState extends State<LiquidOtpInput>
   late FocusNode _focusNode;
   bool _isFocused = false;
 
-  // Controller for the smooth blue-to-green color interpolation on success
   late AnimationController _successColorController;
   late Animation<double> _successProgress;
-
-  // Controller for the loading border progress
   late AnimationController _loadingController;
 
   @override
@@ -111,7 +108,6 @@ class _LiquidOtpInputState extends State<LiquidOtpInput>
     _focusNode.addListener(_onFocusChange);
     _controller.addListener(_onTextChange);
 
-    // Success transition color controller (400ms duration for smoother morph)
     _successColorController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 400),
@@ -128,7 +124,6 @@ class _LiquidOtpInputState extends State<LiquidOtpInput>
       _successColorController.value = 1.0;
     }
 
-    // Loading rotation controller
     _loadingController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),
@@ -199,7 +194,6 @@ class _LiquidOtpInputState extends State<LiquidOtpInput>
       child: Stack(
         alignment: Alignment.center,
         children: [
-          // 1. Hidden TextField to capture input
           if (!widget.isSuccess)
             SizedBox(
               width: 0,
@@ -230,7 +224,6 @@ class _LiquidOtpInputState extends State<LiquidOtpInput>
               ),
             ),
 
-          // 2. Row of OTP Boxes with Pipe Connectors
           LayoutBuilder(
             builder: (context, constraints) {
               final totalWidth = constraints.maxWidth;
@@ -255,8 +248,6 @@ class _LiquidOtpInputState extends State<LiquidOtpInput>
                         : '';
                     final isBoxActive = _isFocused && (index == activeIndex);
 
-                    // Morphing BorderRadius:
-                    // default corners are rounded; inner corners animate to 0.0 on success
                     final baseRadius = widget.borderRadius;
                     final leftRadius =
                         baseRadius * (1.0 - _successProgress.value) +
@@ -292,7 +283,6 @@ class _LiquidOtpInputState extends State<LiquidOtpInput>
                       textStyle: widget.textStyle,
                     );
 
-                    // Overlay rotating verification border if verifying
                     if (widget.isVerifying) {
                       box = CustomPaint(
                         foregroundPainter: BorderLoadingPainter(
@@ -309,7 +299,6 @@ class _LiquidOtpInputState extends State<LiquidOtpInput>
 
                     children.add(box);
 
-                    // Interleave pipe connectors
                     if (index < widget.length - 1) {
                       Color pipeColor = widget.inactiveBorderColor;
                       if (widget.isSuccess) {
@@ -356,7 +345,8 @@ class _LiquidOtpInputState extends State<LiquidOtpInput>
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: children,
                           ),
-                          if (widget.isSuccess && _successProgress.value > 0.7) ...[
+                          if (widget.isSuccess &&
+                              _successProgress.value > 0.7) ...[
                             const SizedBox(height: 12),
                             ScaleTransition(
                               scale: _successProgress,
@@ -398,20 +388,14 @@ class _LiquidOtpInputState extends State<LiquidOtpInput>
   }
 }
 
-/// A premium connecting pipe widget that links adjacent beaker boxes.
 class LiquidPipe extends StatelessWidget {
-  /// The horizontal length/width of the pipe segment.
   final double width;
-
-  /// The primary outline and highlight color of the pipe.
   final Color color;
 
-  /// Creates a [LiquidPipe] widget.
   const LiquidPipe({super.key, required this.width, required this.color});
 
   @override
   Widget build(BuildContext context) {
-    // If spacing collapses to 0, avoid rendering negative or tiny layouts
     if (width <= 2.0) return const SizedBox.shrink();
 
     return SizedBox(
@@ -421,7 +405,6 @@ class LiquidPipe extends StatelessWidget {
         alignment: Alignment.center,
         clipBehavior: Clip.none,
         children: [
-          // Horizontal glass tube body filled with liquid tint
           Container(
             height: 6,
             width: width,
@@ -439,7 +422,6 @@ class LiquidPipe extends StatelessWidget {
               ),
             ),
           ),
-          // Left connection flange lip
           Positioned(
             left: 0,
             child: Container(
@@ -451,7 +433,6 @@ class LiquidPipe extends StatelessWidget {
               ),
             ),
           ),
-          // Right connection flange lip
           Positioned(
             right: 0,
             child: Container(

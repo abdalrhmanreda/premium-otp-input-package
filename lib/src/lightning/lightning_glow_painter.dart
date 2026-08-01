@@ -124,8 +124,6 @@ class LightningBorderPainter extends CustomPainter {
     stroke(6 * glowScale, 4.5 * glowScale,
         glowColor.withValues(alpha: 0.40 * e));
 
-    // Keep the inside of the box clean: the discharge belongs to the edge, so
-    // the blurred passes above are masked back out of the interior.
     if (fillColor != null) {
       canvas.drawRRect(
         rrect.deflate(baseBorderWidth + jitter * e * 0.6),
@@ -143,8 +141,6 @@ class LightningBorderPainter extends CustomPainter {
     }
   }
 
-  /// Displaces [base] along its normals with [lightningNoise] so the outline
-  /// looks like a burning filament instead of a clean rectangle.
   Path _electrify(Path base, double amplitude, double t) {
     if (amplitude <= 0.05) return base;
 
@@ -160,7 +156,6 @@ class LightningBorderPainter extends CustomPainter {
       final tangent = metric.getTangentForOffset(metric.length * u.clamp(0.0, 1.0));
       if (tangent == null) continue;
 
-      // Outward normal of the outline.
       final normal = Offset(tangent.vector.dy, -tangent.vector.dx);
       final offset = tangent.position + normal * (lightningNoise(u, t) * amplitude);
 
@@ -174,7 +169,6 @@ class LightningBorderPainter extends CustomPainter {
     return result;
   }
 
-  /// Draws a bright discharge running around the outline (loading state).
   void _paintSpark(Canvas canvas, Path flame, Color hot, double e) {
     final metrics = flame.computeMetrics().toList();
     if (metrics.isEmpty) return;
@@ -227,18 +221,11 @@ class LightningBorderPainter extends CustomPainter {
   }
 }
 
-/// Paints the jagged bolt that bridges two charged boxes.
 class LightningLinkPainter extends CustomPainter {
-  /// Brightness of the bolt between `0` (hidden) and `1`.
   final double energy;
-
-  /// Normalized (0..1) looping time driving the zig-zag.
   final double flicker;
-
-  /// Color of the discharge.
   final Color glowColor;
 
-  /// Creates a [LightningLinkPainter].
   const LightningLinkPainter({
     required this.energy,
     required this.flicker,
@@ -257,7 +244,6 @@ class LightningLinkPainter extends CustomPainter {
     final path = Path()..moveTo(0, midY);
     for (int i = 1; i <= segments; i++) {
       final u = i / segments;
-      // Pin both ends to the box edges so the bolt looks connected.
       final taper = math.sin(math.pi * u);
       path.lineTo(
         size.width * u,
@@ -296,18 +282,11 @@ class LightningLinkPainter extends CustomPainter {
   }
 }
 
-/// Paints a glowing check mark that draws itself as [progress] goes to `1`.
 class LightningCheckPainter extends CustomPainter {
-  /// Drawing progress of the check stroke between `0` and `1`.
   final double progress;
-
-  /// Color of the check mark and of its glow.
   final Color color;
-
-  /// Stroke width of the check mark.
   final double strokeWidth;
 
-  /// Creates a [LightningCheckPainter].
   const LightningCheckPainter({
     required this.progress,
     required this.color,
