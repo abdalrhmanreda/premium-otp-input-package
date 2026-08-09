@@ -1,6 +1,6 @@
 # Premium OTP Input
 
-A highly customizable, beautiful, and interactive OTP (One-Time Password) / PIN entry widget for Flutter featuring **Sigil Arc Flow**, **Nexus Lattice Mesh**, **Lightning Electric Glow**, **Liquid Water Physics**, and **Motion Animations**.
+A highly customizable, beautiful, and interactive OTP (One-Time Password) / PIN entry widget suite for Flutter featuring **Blob Mascot Arcade**, **Sigil Arc Flow**, **Nexus Lattice Mesh**, **Lightning Electric Glow**, **Liquid Water Physics**, and **Motion Animations**.
 
 ## 🎬 Demo
 
@@ -14,68 +14,85 @@ A highly customizable, beautiful, and interactive OTP (One-Time Password) / PIN 
 
 ## Preview
 
-### Standard Style
+### Blob Mascot Arcade (`BlobOtpVerificationView`)
+| Focused State | Blob Hatching | Chomping Code | Travelling & Eating | Verified Celebration |
+| :---: | :---: | :---: | :---: | :---: |
+| ![Blob Focused](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/blob_1_focused.png) | ![Blob Hatching](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/blob_2_hatching.png) | ![Blob Chomping](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/blob_3_chomping.png) | ![Blob Travelling](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/blob_4_travelling.png) | ![Blob Verified](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/blob_5_verified.png) |
+
+### Standard Style (`PremiumOtpInput`)
 | Empty State | Input State | Obscured (Dot) | Obscured (Star) | Obscured (Heart) |
 | :---: | :---: | :---: | :---: | :---: |
 | ![Empty State](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/screenshot_empty.png) | ![Input State](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/screenshot_normal_text.png) | ![Obscured Dot](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/screenshot_obscured_dot.png) | ![Obscured Star](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/screenshot_obscured_star.png) | ![Obscured Heart](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/screenshot_obscured_heart.png) |
 
-### Liquid Animation
+### Liquid Animation (`LiquidOtpVerificationView`)
 | Empty State | Input State | Error State | Success State |
 | :---: | :---: | :---: | :---: |
 | ![Liquid Empty](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/liqued_empty.png) | ![Liquid Input](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/liqued_input.png) | ![Liquid Error](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/loiqued_error.png) | ![Liquid Success](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/liqued_success.png) |
 
-### Motion Animation
+### Motion Animation (`MotionOtpVerificationView`)
 | Empty State | Loading State | Success State |
 | :---: | :---: | :---: |
 | ![Motion Empty](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/motion_empty.png) | ![Motion Loading](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/motion_loading.png) | ![Motion Success](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/motion_success.png) |
 
-### Lightning Animation
+### Lightning Animation (`LightningOtpVerificationView`)
 | Empty State | Input State | Loading State | Error State | Success State |
 | :---: | :---: | :---: | :---: | :---: |
 | ![Lightning Empty](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/lightning_empty.png) | ![Lightning Input](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/lightning_input.png) | ![Lightning Loading](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/lightning_loading.png) | ![Lightning Error](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/lightning_error.png) | ![Lightning Success](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/lightning_success.png) |
 
-### Nexus Animation
+### Nexus Animation (`NexusOtpVerificationView`)
 | Input State | Neural Lattice Loading | Finale Burst | Success State |
 | :---: | :---: | :---: | :---: |
 | ![Nexus Input](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/nexus_input.png) | ![Nexus Loading](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/nexus_verifying_code.png) | ![Nexus Burst](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/nexus_burst.png) | ![Nexus Success](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/nexus_success.png) |
 
-### Sigil Arc Flow Animation
+### Sigil Arc Flow Animation (`SigilOtpVerificationView`)
 | Input State | Cosmic Arc Loading | Autofill Suggestion | Success State |
 | :---: | :---: | :---: | :---: |
 | ![Sigil Input](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/sigil_input.png) | ![Sigil Loading](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/sigil_verifying.png) | ![Sigil Autofill](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/sigil_autofill.png) | ![Sigil Success](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/sigil_success.png) |
 
+---
+
 ## Available Styles Explained
 
-### 1. Nexus (`NexusOtpVerificationView`)
-A sheet-style neural lattice field with dynamic node physics.
-- **Neural Lattice Loading**: During verification, input nodes break out of the line and expand into a 2x2 connected laser grid.
-- **Interconnected Wires**: Laser beams connect neighbor nodes while orbital arcs spin on active nodes.
-- **Lattice Finale**: On success, the figure collapses into one node that bursts into shards around a checkmark.
+### 1. Blob Mascot Arcade (`BlobOtpVerificationView`)
+A playful arcade mascot style.
+- **Interactive Blob Mascot**: Hatches from the first slot, opens its mouth, chomps each entered digit, and travels across the code row during verification.
+- **Morhping Badge**: On success, the mascot morphs into a green verified checkmark badge with particle effects.
 
-### 2. Sigil (`SigilOtpVerificationView`)
+### 2. Nexus (`NexusOtpVerificationView`)
+A sheet-style neural lattice field with dynamic node physics.
+- **Neural Lattice Loading**: Input nodes break out of the line and expand into a connected laser grid during verification.
+- **Lattice Finale**: Collapses into one node that bursts into shards around a checkmark.
+
+### 3. Sigil (`SigilOtpVerificationView`)
 A cosmic, high-end arc flow style featuring glowing slots and interactive autofill bubbles.
 - **Cosmic Arc Flow**: Dark-glowing cosmic slots with active arc animations and dynamic autofill toast bubbles.
-- **Resend Countdown**: Integrated resend timer with custom countdown builders.
 
-### 3. Standard (`PremiumOtpInput`)
+### 4. Standard (`PremiumOtpInput`)
 The classic, highly customizable OTP input. Perfect for clean and minimal designs.
 - **Secure PIN Entry**: Supports obscuring text with custom characters (dots, stars, hearts, etc.).
-- **Micro-Animations**: Smooth focus transitions (scale/slide) and digit entry effects (fade/scale).
+- **Custom Slot Builder**: Pass `slotBuilder` to render custom widgets inside each slot box.
 
-### 4. Liquid (`LiquidOtpVerificationView`)
-A playful and organic style where the input boxes dynamically fill up with water-like waves as the user types.
+### 5. Liquid (`LiquidOtpVerificationView`)
+A playful style where the input boxes fill up with animated water-like physics as the user types.
 
-### 5. Motion (`MotionOtpVerificationView`)
+### 6. Motion (`MotionOtpVerificationView`)
 An elegant motion choreography where input boxes scatter out into an orbiting circle during verification.
 
-### 6. Lightning (`LightningOtpVerificationView`)
-An electric style where every digit ignites its box with a burning, flickering outline and live discharge sparks.
+### 7. Lightning (`LightningOtpVerificationView`)
+An electric style where every digit ignites its box with a burning outline and live discharge sparks.
+
+### 8. Custom Verification View (`CustomOtpVerificationView`)
+A versatile container for building fully custom verification screens with custom headers, footers, slot builders, and card decorations.
+
+---
 
 ## Features
 
-- **Six Distinct Styles**: `PremiumOtpInput`, `SigilOtpVerificationView`, `NexusOtpVerificationView`, `LiquidOtpVerificationView`, `MotionOtpVerificationView`, and `LightningOtpVerificationView`.
+- **8 Creative Options**: `BlobOtpVerificationView`, `NexusOtpVerificationView`, `SigilOtpVerificationView`, `LiquidOtpVerificationView`, `MotionOtpVerificationView`, `LightningOtpVerificationView`, `PremiumOtpInput`, and `CustomOtpVerificationView`.
+- **Full Custom Widget Builders**: Pass `slotBuilder`, `headerBuilder`, `footerBuilder`, or `resendButtonBuilder` to any view widget.
+- **Font-Agnostic & Zero Hardcoded Fonts**: Fully compatible with any font family or standard Flutter `TextStyle`.
 - **Light & Dark Theme Adaptation**: Universal `isDark` support across all views with background luminance auto-detection.
-- **100% Parameterizable Copy & Styles**: Total control over every title, subtitle, footer text, button label, and `TextStyle`.
+- **100% Parameterizable Copy & Styles**: Total control over every title, subtitle, footer text, button label, countdown timer, and `TextStyle`.
 
 ---
 
@@ -90,205 +107,77 @@ dependencies:
 
 ---
 
-## Usage
+## Usage Examples
 
-Here are quick examples showing the options in action. The package provides 5 main widgets: `PremiumOtpInput`, `LiquidOtpVerificationView`, `MotionOtpVerificationView`, `LightningOtpVerificationView`, and `NexusOtpVerificationView`.
-
-### 1. Standard Premium OTP Input
+### 1. Blob Mascot Arcade Verification View
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:premium_otp_input/premium_otp_input.dart';
 
-class OtpScreen extends StatefulWidget {
-  const OtpScreen({super.key});
+BlobOtpVerificationView(
+  length: 4,
+  isVerifying: _isVerifying,
+  isSuccess: _isSuccess,
+  isError: _isError,
+  onCompleted: (code) {
+    // Trigger code verification
+  },
+  onResend: () {
+    // Handle resend
+  },
+)
+```
 
-  @override
-  State<OtpScreen> createState() => _OtpScreenState();
-}
+### 2. Standard Premium OTP Input with Custom Slot Builder
 
-class _OtpScreenState extends State<OtpScreen> {
-  final TextEditingController _otpController = TextEditingController();
-  final FocusNode _otpFocusNode = FocusNode();
+```dart
+import 'package:flutter/material.dart';
+import 'package:premium_otp_input/premium_otp_input.dart';
+
+PremiumOtpInput(
+  length: 6,
+  isSuccess: _isSuccess,
+  isError: _isError,
+  isVerifying: _isVerifying,
+  onCompleted: (val) {},
   
-  bool _isVerifying = false;
-  bool _isSuccess = false;
-  bool _isError = false;
-
-  void _handleOtpCompleted(String value) async {
-    setState(() => _isVerifying = true);
-    
-    // Simulate server verification delay
-    await Future.delayed(const Duration(seconds: 2));
-    
-    if (value == "123456") {
-      setState(() {
-        _isVerifying = false;
-        _isSuccess = true;
-      });
-    } else {
-      setState(() {
-        _isVerifying = false;
-        _isError = true;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF0F172A),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: PremiumOtpInput(
-            length: 6,
-            controller: _otpController,
-            focusNode: _otpFocusNode,
-            isSuccess: _isSuccess,
-            isError: _isError,
-            isVerifying: _isVerifying,
-            onCompleted: _handleOtpCompleted,
-            
-            // Security / PIN obscuring configuration
-            obscureText: true,
-            obscuringCharacter: '●', // You can use '●', '*', '★', '♥', etc.
-
-            // Customizable Animations
-            entryAnimationStyle: OtpEntryAnimationStyle.scale,      // scale, fade, slide, none
-            successAnimationStyle: OtpSuccessAnimationStyle.bounce, // bounce, scale, fade, none
-            animateActiveBorder: true,                              // Slide & scale focus indicator
-            
-            // Premium aesthetics custom styling
-            boxHeight: 64.0,
-            spacing: 12.0,
-            borderRadius: 16.0,
-            activeBorderColor: const Color(0xFFF97316),
-            defaultBorderColor: Colors.white.withOpacity(0.12),
-            successColor: const Color(0xFF22C55E),
-            errorColor: const Color(0xFFEF5350),
-          ),
-        ),
+  // Custom slot builder example
+  slotBuilder: (context, index, char, isFocused) {
+    return Container(
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: isFocused ? Colors.orange.withOpacity(0.2) : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        char.isEmpty ? '•' : char,
+        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
       ),
     );
-  }
-}
+  },
+)
 ```
 
-### 2. Liquid Animation Verification View
+### 3. Custom Verification View Layout
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:premium_otp_input/premium_otp_input.dart';
 
-// Inside your build method:
-LiquidOtpVerificationView(
+CustomOtpVerificationView(
   length: 4,
-  isVerifying: _isVerifying,
   isSuccess: _isSuccess,
-  isError: _isError,
-  onCompleted: (value) {
-    // Trigger verification
-  },
-  onResend: () {
-    // Handle OTP resend
-  },
-)
-```
-
-### 3. Motion Animation Verification View
-
-```dart
-import 'package:flutter/material.dart';
-import 'package:premium_otp_input/premium_otp_input.dart';
-
-// Inside your build method:
-MotionOtpVerificationView(
-  length: 4,
   isVerifying: _isVerifying,
-  isSuccess: _isSuccess,
-  isError: _isError,
-  onCompleted: (value) {
-    // Trigger verification
-  },
-  onResend: () {
-    // Handle OTP resend
-  },
-)
-```
-
-### 4. Lightning Animation Verification View
-
-```dart
-import 'package:flutter/material.dart';
-import 'package:premium_otp_input/premium_otp_input.dart';
-
-// Inside your build method:
-LightningOtpVerificationView(
-  length: 4,
-  isVerifying: _isVerifying,
-  isSuccess: _isSuccess,
-  isError: _isError,
-  glowColor: const Color(0xFFF59E0B), // color of the discharge
-  onCompleted: (value) {
-    // Trigger verification
-  },
-  onResend: () {
-    // Handle OTP resend
-  },
-)
-```
-
-Use `LightningOtpInput` directly if you only want the charged boxes without the
-surrounding card:
-
-```dart
-LightningOtpInput(
-  length: 4,
-  showLoadingAnimation: _isVerifying,
-  showSuccessAnimation: _isSuccess,
-  isError: _isError,
-  showLinks: true, // bolts bridging adjacent filled boxes
-  onCompleted: (value) {},
-  onSuccessAnimationCompleted: () {},
-)
-```
-
----
-
-### 5. Nexus Lattice Verification View
-
-```dart
-import 'package:flutter/material.dart';
-import 'package:premium_otp_input/premium_otp_input.dart';
-
-// Inside your build method:
-NexusOtpVerificationView(
-  length: 4,
-  isVerifying: _isVerifying,
-  isSuccess: _isSuccess,
-  isError: _isError,
-  onCompleted: (value) {
-    // Trigger verification
-  },
-  onResend: () {
-    // Handle OTP resend
-  },
-)
-```
-
-Use `NexusOtpInput` directly for the bare field:
-
-```dart
-NexusOtpInput(
-  length: 4,
-  showLoadingAnimation: _isVerifying,
-  showSuccessAnimation: _isSuccess,
-  isError: _isError,
-  showLinks: true,   // wires between the lattice nodes
-  particleCount: 26, // shards thrown by the verified burst
-  onCompleted: (value) {},
-  onSuccessAnimationCompleted: () {},
+  headerBuilder: (context, isSuccess) => Text(
+    isSuccess ? 'Welcome!' : 'Enter Secret PIN',
+    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+  ),
+  resendButtonBuilder: (context, onResend) => TextButton.icon(
+    onPressed: onResend,
+    icon: const Icon(Icons.refresh),
+    label: const Text('Send Code Again'),
+  ),
 )
 ```
 
@@ -304,11 +193,14 @@ NexusOtpInput(
 | `isSuccess` | `bool` | `false` | Switches view to completed success checkmark state. |
 | `isError` | `bool` | `false` | Highlights input boxes with error color border. |
 | `isVerifying` | `bool` | `false` | Triggers active loading border progress painter. |
+| `slotBuilder` | `Widget Function(...)` | `null` | Custom slot builder callback for `PremiumOtpInput`. |
+| `headerBuilder` | `Widget Function(...)` | `null` | Custom header builder callback for verification views. |
+| `footerBuilder` | `Widget Function(...)` | `null` | Custom footer builder callback for verification views. |
+| `resendButtonBuilder` | `Widget Function(...)` | `null` | Custom resend action button builder callback. |
 | `obscureText` | `bool` | `false` | Enables obscuring of characters. |
 | `obscuringCharacter`| `String` | `'●'` | The mask character used when `obscureText` is true. |
 | `entryAnimationStyle`| `OtpEntryAnimationStyle`| `OtpEntryAnimationStyle.scale` | Animation style for digits (`scale`, `fade`, `slide`, `none`). |
 | `successAnimationStyle`| `OtpSuccessAnimationStyle`| `OtpSuccessAnimationStyle.bounce` | Completed state transition animation style (`bounce`, `scale`, `fade`, `none`). |
-| `animateActiveBorder`| `bool` | `true` | Enables/disables scale-up transitions and active cursor highlight slide animations. |
 | `boxHeight` | `double` | `64.0` | Height of individual boxes. |
 | `borderRadius` | `double` | `16.0` | Roundness of input boxes. |
 | `spacing` | `double` | `12.0` | Spacing gap between input boxes. |
@@ -317,51 +209,6 @@ NexusOtpInput(
 | `successColor` | `Color` | `Green (0xFF22C55E)` | Completed success state color. |
 | `errorColor` | `Color` | `Red (0xFFEF5350)` | Error state border color. |
 | `boxBackgroundColor` | `Color` | `slate800` | Fill color for the input boxes. |
-| `loadingBorderColor` | `Color` | `Orange` | Circular border loader color during verification. |
-| `emptyDotColor` | `Color` | `white24` | Default color of placeholders for empty digits. |
-| `emptyDotSize` | `double` | `6.0` | Diameter of the placeholder empty dot. |
-| `textStyle` | `TextStyle?` | `GoogleFonts.outfit` | Custom text styling for entered digits. |
+| `textStyle` | `TextStyle?` | `TextStyle()` | Custom text styling for entered digits. |
 
-### Lightning-specific Properties
-
-`LightningOtpInput` / `LightningOtpVerificationView` share the state flags above
-(`isSuccess`, `isError`, `isVerifying`, `length`, `boxHeight`, `spacing`,
-`borderRadius`, `textStyle`) and add:
-
-| Parameter | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `glowColor` | `Color` | `Amber (0xFFF59E0B)` | Color of the electric discharge while typing. |
-| `focusedBorderColor` | `Color` | `(0xFF111827)` | Border color of the box currently receiving input. |
-| `showLinks` | `bool` | `true` | Draws the bolts bridging adjacent charged boxes (`LightningOtpInput`). |
-| `showLoadingAnimation` | `bool` | `false` | Runs the spark around every outline (`LightningOtpInput`). |
-| `showSuccessAnimation` | `bool` | `false` | Plays the merge finale (`LightningOtpInput`). |
-| `onSuccessAnimationCompleted` | `VoidCallback?` | `null` | Fired once the merge finale finishes. |
-| `title` / `subtitle` | `String` | `'Verify Identity'` / auto | Card copy while entering the code. |
-| `successTitle` / `successSubtitle` | `String` | `'Verified Successfully'` / `'Your phone number has been verified'` | Card copy after the finale. |
-| `verifyingLabel` | `String` | `'Electric flow active'` | Footer label while verifying. |
-| `verifiedLabel` | `String` | `'Verified and secure'` | Footer label after the finale. |
-
-### Nexus-specific Properties
-
-`NexusOtpInput` / `NexusOtpVerificationView` share the state flags above
-(`isSuccess`, `isError`, `isVerifying`, `length`, `boxHeight`, `spacing`,
-`borderRadius`) and add:
-
-| Parameter | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `accentColor` | `Color` | `Red (0xFFFF453A)` | Color of the glow, the lit borders and the caret. |
-| `borderColor` | `Color` | `(0xFF34343A)` | Color of the resting hairline border. |
-| `linkColor` | `Color` | `(0xFF52525B)` | Color of the wires drawn between lattice nodes. |
-| `showLinks` | `bool` | `true` | Draws the wires between lattice nodes (`NexusOtpInput`). |
-| `particleCount` | `int` | `26` | Number of shards thrown by the verified burst. |
-| `latticeNodeScale` | `double` | `0.62` | Lattice node size, as a fraction of `boxHeight`. |
-| `latticeGapScale` | `double` | `0.5` | Gap between lattice nodes, as a fraction of the node size. |
-| `showCaret` | `bool` | `true` | Draws the breathing caret in the active node. |
-| `showHandle` | `bool` | `true` | Draws the grabber bar at the top of the sheet. |
-| `onSuccessAnimationCompleted` | `VoidCallback?` | `null` | Fired once the lattice finale finishes. |
-| `title` / `subtitle` | `String` | `"Let's verify your number"` / auto | Sheet copy while entering the code. |
-| `successTitle` / `successSubtitle` | `String` | `'Verified Successfully'` / `'Your number has been verified.'` | Sheet copy after the finale. |
-| `verifyingLabel` / `verifiedLabel` | `String` | `'Verifying your code'` / `'Verified and Secure'` | Footer labels. |
-
-Colors and text styles left null fall back to the nearest `OtpTheme` before the
-dark defaults.
+Colors and text styles left null fall back to the nearest `OtpTheme` before the defaults.

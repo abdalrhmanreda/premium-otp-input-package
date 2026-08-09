@@ -1,3 +1,11 @@
+## 0.5.0
+
+* **New Feature**: Added `BlobOtpVerificationView` and `BlobOtpInput` — an interactive arcade mascot style featuring a chomping blob that hatches from the first slot, opens its mouth to eat each entered digit, slides across the row, and morphs into a green verified checkmark badge with particle effects.
+* **Custom Widget Builders**: Added `slotBuilder` to `PremiumOtpInput`, and `headerBuilder`, `footerBuilder`, and `resendButtonBuilder` across all 6 verification views (`Blob`, `Nexus`, `Lightning`, `Liquid`, `Motion`, `Sigil`).
+* **New Feature**: Added `CustomOtpVerificationView` widget for building fully custom verification screen layouts.
+* **Font Independence**: Removed hardcoded `google_fonts` dependency. Every widget now accepts standard `TextStyle` overrides and falls back to default `TextStyle()`.
+* **Screenshots**: Added high-resolution Blob Mascot Arcade screenshot assets to the package screenshots repository.
+
 ## 0.4.0
 
 * **New Feature**: Added `SigilOtpVerificationView` and `SigilOtpInput` — a cosmic arc flow style featuring glowing slots, cosmic arc loading animations, integrated resend timers, and autofill suggestion toasts.
