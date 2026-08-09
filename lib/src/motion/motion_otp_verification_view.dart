@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'motion_otp_input.dart';
 import 'motion_loading_indicator.dart';
 import '../theme/otp_theme.dart';
@@ -63,12 +62,31 @@ class MotionOtpVerificationView extends StatefulWidget {
   /// Custom text style for the resend label button.
   final TextStyle? resendLabelStyle;
 
+  /// Custom text style for the verifying status label.
+  final TextStyle? verifyingLabelStyle;
+
   /// Explicitly toggles dark or light theme colors.
   /// If null, auto-detects theme based on [cardBackgroundColor] luminance.
   final bool? isDark;
 
   /// Custom text style for digits in OTP boxes.
   final TextStyle? digitTextStyle;
+
+  /// Custom builder for the header title/subtitle block.
+  final Widget Function(BuildContext context, bool isSuccess)? headerBuilder;
+
+  /// Custom builder for the entire footer block.
+  final Widget Function(
+    BuildContext context,
+    bool isSuccess,
+    bool isVerifying,
+  )? footerBuilder;
+
+  /// Custom builder for the resend action button.
+  final Widget Function(
+    BuildContext context,
+    VoidCallback? onResend,
+  )? resendButtonBuilder;
 
   const MotionOtpVerificationView({
     super.key,
@@ -101,9 +119,13 @@ class MotionOtpVerificationView extends StatefulWidget {
     this.titleStyle,
     this.subtitleStyle,
     this.verifiedLabelStyle,
+    this.verifyingLabelStyle,
     this.resendHintStyle,
     this.resendLabelStyle,
     this.digitTextStyle,
+    this.headerBuilder,
+    this.footerBuilder,
+    this.resendButtonBuilder,
   });
 
   @override
@@ -168,7 +190,7 @@ class _MotionOtpVerificationViewState extends State<MotionOtpVerificationView> {
 
     final effectiveTitleStyle = widget.titleStyle ??
         otpTheme?.titleStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 24,
           fontWeight: FontWeight.bold,
           color: effectiveHeadingTextColor,
@@ -176,7 +198,7 @@ class _MotionOtpVerificationViewState extends State<MotionOtpVerificationView> {
 
     final effectiveSubtitleStyle = widget.subtitleStyle ??
         otpTheme?.subtitleStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w500,
           color: effectiveBodyTextColor,
@@ -184,7 +206,7 @@ class _MotionOtpVerificationViewState extends State<MotionOtpVerificationView> {
 
     final effectiveDigitStyle = widget.digitTextStyle ??
         otpTheme?.digitTextStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: widget.boxHeight * 0.4,
           fontWeight: FontWeight.bold,
           color: effectiveHeadingTextColor,
@@ -210,30 +232,32 @@ class _MotionOtpVerificationViewState extends State<MotionOtpVerificationView> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          IgnorePointer(
-            ignoring: widget.isSuccess,
-            child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 500),
-              curve: Curves.easeOut,
-              opacity: widget.isSuccess ? 0.0 : 1.0,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    widget.title,
-                    textAlign: TextAlign.center,
-                    style: effectiveTitleStyle,
+          widget.headerBuilder != null
+              ? widget.headerBuilder!(context, widget.isSuccess)
+              : IgnorePointer(
+                  ignoring: widget.isSuccess,
+                  child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 500),
+                    curve: Curves.easeOut,
+                    opacity: widget.isSuccess ? 0.0 : 1.0,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          widget.title,
+                          textAlign: TextAlign.center,
+                          style: effectiveTitleStyle,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          widget.subtitle,
+                          textAlign: TextAlign.center,
+                          style: effectiveSubtitleStyle,
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    widget.subtitle,
-                    textAlign: TextAlign.center,
-                    style: effectiveSubtitleStyle,
-                  ),
-                ],
-              ),
-            ),
-          ),
+                ),
           AnimatedContainer(
             duration: const Duration(milliseconds: 400),
             curve: Curves.easeInOutCubic,
@@ -264,27 +288,29 @@ class _MotionOtpVerificationViewState extends State<MotionOtpVerificationView> {
             curve: Curves.easeInOutCubic,
             height: (widget.isVerifying || widget.isSuccess) ? 64 : 32,
           ),
-          SizedBox(
-            height: 60,
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 400),
-              switchInCurve: Curves.easeOutCubic,
-              switchOutCurve: Curves.easeInCubic,
-              transitionBuilder: (child, animation) {
-                return FadeTransition(
-                  opacity: animation,
-                  child: SlideTransition(
-                    position: Tween<Offset>(
-                      begin: const Offset(0, 0.4),
-                      end: Offset.zero,
-                    ).animate(animation),
-                    child: child,
+          widget.footerBuilder != null
+              ? widget.footerBuilder!(context, widget.isSuccess, widget.isVerifying)
+              : SizedBox(
+                  height: 60,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 400),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, animation) {
+                      return FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0, 0.4),
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: _buildFooter(otpTheme, effectiveBodyTextColor),
                   ),
-                );
-              },
-              child: _buildFooter(otpTheme, effectiveBodyTextColor),
-            ),
-          ),
+                ),
         ],
       ),
     );
@@ -301,7 +327,7 @@ class _MotionOtpVerificationViewState extends State<MotionOtpVerificationView> {
 
     final effectiveVerifiedStyle = widget.verifiedLabelStyle ??
         otpTheme?.verifiedLabelStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 15,
           fontWeight: FontWeight.bold,
           color: effectiveSuccessColor,
@@ -309,11 +335,12 @@ class _MotionOtpVerificationViewState extends State<MotionOtpVerificationView> {
 
     final effectiveResendHintStyle = widget.resendHintStyle ??
         otpTheme?.hintTextStyle ??
-        GoogleFonts.outfit(fontSize: 14, color: bodyTextColor);
+        TextStyle(fontSize: 14, color: bodyTextColor);
 
     final effectiveResendLabelStyle = widget.resendLabelStyle ??
+        otpTheme?.resendLabelStyle ??
         otpTheme?.resendTextStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.bold,
           color: effectivePrimaryColor,
@@ -342,6 +369,13 @@ class _MotionOtpVerificationViewState extends State<MotionOtpVerificationView> {
       return Center(
         key: const ValueKey('verifying'),
         child: MotionLoadingIndicator(size: 50.0, color: effectivePrimaryColor),
+      );
+    }
+
+    if (widget.resendButtonBuilder != null) {
+      return Container(
+        key: const ValueKey('resend_custom'),
+        child: widget.resendButtonBuilder!(context, widget.onResend),
       );
     }
 

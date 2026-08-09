@@ -33,3 +33,8 @@ export 'src/nexus/nexus_otp_input.dart';
 export 'src/nexus/nexus_otp_box.dart';
 export 'src/nexus/nexus_otp_verification_view.dart';
 export 'src/nexus/nexus_glow_painter.dart';
+
+export 'src/blob/blob_otp_input.dart';
+export 'src/blob/blob_otp_box.dart';
+export 'src/blob/blob_otp_verification_view.dart';
+export 'src/blob/blob_painter.dart';

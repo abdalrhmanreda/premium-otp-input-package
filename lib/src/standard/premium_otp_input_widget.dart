@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../common/animated_checkmark.dart';
 import '../common/border_loading_painter.dart';
 import '../theme/otp_theme.dart';
@@ -125,6 +124,14 @@ class PremiumOtpInput extends StatefulWidget {
   /// The character used to mask the input when [obscureText] is true.
   final String obscuringCharacter;
 
+  /// Optional builder function to render custom widgets inside each digit slot.
+  final Widget Function(
+    BuildContext context,
+    int index,
+    String char,
+    bool isFocused,
+  )? slotBuilder;
+
   /// Creates a [PremiumOtpInput] widget.
   const PremiumOtpInput({
     super.key,
@@ -162,6 +169,7 @@ class PremiumOtpInput extends StatefulWidget {
     this.animateActiveBorder = true,
     this.obscureText = false,
     this.obscuringCharacter = '●',
+    this.slotBuilder,
   });
 
   @override
@@ -295,7 +303,7 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
 
     final effectiveTextStyle = widget.textStyle ??
         otpTheme?.digitTextStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: boxHeight * 0.375,
           fontWeight: FontWeight.bold,
           color: Colors.white,
@@ -520,32 +528,39 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
                                                         return child;
                                                     }
                                                   },
-                                              child: char.isNotEmpty
-                                                  ? Text(
-                                                      widget.obscureText
-                                                          ? widget.obscuringCharacter
-                                                          : char,
-                                                      key: ValueKey<String>(
-                                                        '${index}_$char',
-                                                      ),
-                                                      style: effectiveTextStyle,
+                                              child: widget.slotBuilder != null
+                                                  ? widget.slotBuilder!(
+                                                      context,
+                                                      index,
+                                                      char,
+                                                      isBoxActive,
                                                     )
-                                                  : Container(
-                                                      key: ValueKey<String>(
-                                                        '${index}_empty',
-                                                      ),
-                                                      width:
-                                                          widget.emptyDotSize,
-                                                      height:
-                                                          widget.emptyDotSize,
-                                                      decoration:
-                                                          BoxDecoration(
-                                                            color: widget
-                                                                .emptyDotColor,
-                                                            shape: BoxShape
-                                                                .circle,
+                                                  : char.isNotEmpty
+                                                      ? Text(
+                                                          widget.obscureText
+                                                              ? widget.obscuringCharacter
+                                                              : char,
+                                                          key: ValueKey<String>(
+                                                            '${index}_$char',
                                                           ),
-                                                    ),
+                                                          style: effectiveTextStyle,
+                                                        )
+                                                      : Container(
+                                                          key: ValueKey<String>(
+                                                            '${index}_empty',
+                                                          ),
+                                                          width:
+                                                              widget.emptyDotSize,
+                                                          height:
+                                                              widget.emptyDotSize,
+                                                          decoration:
+                                                              BoxDecoration(
+                                                                color: widget
+                                                                    .emptyDotColor,
+                                                                shape: BoxShape
+                                                                    .circle,
+                                                              ),
+                                                        ),
                                             ),
                                           ),
                                         ),

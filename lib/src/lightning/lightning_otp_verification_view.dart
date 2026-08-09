@@ -1,5 +1,5 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'lightning_otp_input.dart';
 import '../theme/otp_theme.dart';
 
@@ -134,6 +134,41 @@ class LightningOtpVerificationView extends StatefulWidget {
   /// Custom text style for the entered digits in the OTP boxes.
   final TextStyle? digitTextStyle;
 
+  /// Called when the continue button is tapped.
+  final VoidCallback? onContinue;
+
+  /// Whether a continue button is shown instead of the verified lock label.
+  final bool showContinueButton;
+
+  /// Label of the continue button.
+  final String continueLabel;
+
+  /// Custom text style for the continue button.
+  final TextStyle? continueLabelStyle;
+
+  /// Builds the locked resend label. Receives seconds remaining.
+  final String Function(int secondsLeft)? resendCountdownBuilder;
+
+  /// How long the resend action stays locked.
+  final Duration resendCooldown;
+
+  /// Custom builder for the header title/subtitle block.
+  final Widget Function(BuildContext context, bool isSuccess)? headerBuilder;
+
+  /// Custom builder for the entire footer block.
+  final Widget Function(
+    BuildContext context,
+    bool isSuccess,
+    bool isVerifying,
+  )? footerBuilder;
+
+  /// Custom builder for the resend action button.
+  final Widget Function(
+    BuildContext context,
+    VoidCallback? onResend,
+    int secondsLeft,
+  )? resendButtonBuilder;
+
   /// Creates a [LightningOtpVerificationView].
   const LightningOtpVerificationView({
     super.key,
@@ -177,6 +212,15 @@ class LightningOtpVerificationView extends StatefulWidget {
     this.verifyingLabelStyle,
     this.verifiedLabelStyle,
     this.digitTextStyle,
+    this.onContinue,
+    this.showContinueButton = false,
+    this.continueLabel = 'Continue',
+    this.continueLabelStyle,
+    this.resendCountdownBuilder,
+    this.resendCooldown = const Duration(seconds: 30),
+    this.headerBuilder,
+    this.footerBuilder,
+    this.resendButtonBuilder,
   });
 
   @override
@@ -188,12 +232,49 @@ class _LightningOtpVerificationViewState
     extends State<LightningOtpVerificationView> {
   bool _showVerifiedCopy = false;
 
+  Timer? _countdown;
+  int _secondsLeft = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _startCountdown();
+  }
+
+  void _startCountdown() {
+    _countdown?.cancel();
+    _secondsLeft = widget.resendCooldown.inSeconds;
+    if (_secondsLeft <= 0) return;
+    setState(() {});
+    _countdown = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() {
+        if (_secondsLeft > 0) _secondsLeft--;
+        if (_secondsLeft == 0) _countdown?.cancel();
+      });
+    });
+  }
+
+  void _handleResend() {
+    widget.onResend?.call();
+    _startCountdown();
+  }
+
   @override
   void didUpdateWidget(covariant LightningOtpVerificationView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!widget.isSuccess && oldWidget.isSuccess) {
       setState(() => _showVerifiedCopy = false);
+      _startCountdown();
     }
+    if (widget.isSuccess && !oldWidget.isSuccess) _countdown?.cancel();
+    if (widget.resendCooldown != oldWidget.resendCooldown) _startCountdown();
+  }
+
+  @override
+  void dispose() {
+    _countdown?.cancel();
+    super.dispose();
   }
 
   void _onFinaleCompleted() {
@@ -249,7 +330,7 @@ class _LightningOtpVerificationViewState
 
     final effectiveTitleStyle = widget.titleStyle ??
         otpTheme?.titleStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 24,
           fontWeight: FontWeight.bold,
           color: effectiveHeadingTextColor,
@@ -257,7 +338,7 @@ class _LightningOtpVerificationViewState
 
     final effectiveSuccessTitleStyle = widget.successTitleStyle ??
         otpTheme?.successTitleStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 24,
           fontWeight: FontWeight.bold,
           color: effectiveSuccessColor,
@@ -265,7 +346,7 @@ class _LightningOtpVerificationViewState
 
     final effectiveSubtitleStyle = widget.subtitleStyle ??
         otpTheme?.subtitleStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w500,
           color: effectiveBodyTextColor,
@@ -273,7 +354,7 @@ class _LightningOtpVerificationViewState
 
     final effectiveSuccessSubtitleStyle = widget.successSubtitleStyle ??
         otpTheme?.successSubtitleStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w500,
           color: effectiveBodyTextColor,
@@ -281,7 +362,7 @@ class _LightningOtpVerificationViewState
 
     final effectiveDigitStyle = widget.digitTextStyle ??
         otpTheme?.digitTextStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: widget.boxHeight * 0.42,
           fontWeight: FontWeight.bold,
           color: effectiveHeadingTextColor,
@@ -311,29 +392,31 @@ class _LightningOtpVerificationViewState
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 400),
-            child: Column(
-              key: ValueKey(verified),
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  verified ? widget.successTitle : widget.title,
-                  textAlign: TextAlign.center,
-                  style: verified ? effectiveSuccessTitleStyle : effectiveTitleStyle,
+          widget.headerBuilder != null
+              ? widget.headerBuilder!(context, verified)
+              : AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 400),
+                  child: Column(
+                    key: ValueKey(verified),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        verified ? widget.successTitle : widget.title,
+                        textAlign: TextAlign.center,
+                        style: verified ? effectiveSuccessTitleStyle : effectiveTitleStyle,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        verified
+                            ? widget.successSubtitle
+                            : widget.subtitle ??
+                                'Enter the ${widget.length}-digit code sent to your device',
+                        textAlign: TextAlign.center,
+                        style: verified ? effectiveSuccessSubtitleStyle : effectiveSubtitleStyle,
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  verified
-                      ? widget.successSubtitle
-                      : widget.subtitle ??
-                          'Enter the ${widget.length}-digit code sent to your device',
-                  textAlign: TextAlign.center,
-                  style: verified ? effectiveSuccessSubtitleStyle : effectiveSubtitleStyle,
-                ),
-              ],
-            ),
-          ),
           const SizedBox(height: 32),
           LightningOtpInput(
             length: widget.length,
@@ -357,27 +440,29 @@ class _LightningOtpVerificationViewState
             textStyle: effectiveDigitStyle,
           ),
           const SizedBox(height: 32),
-          SizedBox(
-            height: 24,
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 400),
-              switchInCurve: Curves.easeOutCubic,
-              switchOutCurve: Curves.easeInCubic,
-              transitionBuilder: (child, animation) {
-                return FadeTransition(
-                  opacity: animation,
-                  child: SlideTransition(
-                    position: Tween<Offset>(
-                      begin: const Offset(0, 0.4),
-                      end: Offset.zero,
-                    ).animate(animation),
-                    child: child,
+          widget.footerBuilder != null
+              ? widget.footerBuilder!(context, verified, widget.isVerifying)
+              : SizedBox(
+                  height: 24,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 400),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, animation) {
+                      return FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0, 0.4),
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: _buildFooter(verified, otpTheme, effectiveBodyTextColor),
                   ),
-                );
-              },
-              child: _buildFooter(verified, otpTheme, effectiveBodyTextColor),
-            ),
-          ),
+                ),
         ],
       ),
     );
@@ -395,7 +480,7 @@ class _LightningOtpVerificationViewState
     final effectiveVerifiedStyle =
         widget.verifiedLabelStyle ??
         otpTheme?.verifiedLabelStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.bold,
           color: effectiveSuccessColor,
@@ -404,7 +489,7 @@ class _LightningOtpVerificationViewState
     final effectiveVerifyingStyle =
         widget.verifyingLabelStyle ??
         otpTheme?.verifyingLabelStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w600,
           color: widget.glowColor,
@@ -412,12 +497,12 @@ class _LightningOtpVerificationViewState
 
     final effectiveResendHintStyle = widget.resendHintStyle ??
         otpTheme?.hintTextStyle ??
-        GoogleFonts.outfit(fontSize: 14, color: bodyTextColor);
+        TextStyle(fontSize: 14, color: bodyTextColor);
 
     final effectiveResendLabelStyle =
         widget.resendLabelStyle ??
         otpTheme?.resendTextStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.bold,
           color: effectivePrimaryColor,
@@ -432,6 +517,22 @@ class _LightningOtpVerificationViewState
           const SizedBox(width: 6),
           Text(widget.verifiedLabel, style: effectiveVerifiedStyle),
         ],
+      );
+    }
+
+    if (widget.isSuccess && widget.showContinueButton) {
+      return Center(
+        key: const ValueKey('continue'),
+        child: TextButton(
+          onPressed: widget.onContinue,
+          child: Text(
+            widget.continueLabel,
+            style: widget.continueLabelStyle ??
+                otpTheme?.continueLabelStyle ??
+                otpTheme?.actionButtonStyle ??
+                TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: effectiveSuccessColor),
+          ),
+        ),
       );
     }
 
@@ -451,6 +552,21 @@ class _LightningOtpVerificationViewState
       );
     }
 
+    final locked = _secondsLeft > 0;
+    if (widget.resendButtonBuilder != null) {
+      return Container(
+        key: const ValueKey('resend_custom'),
+        child: widget.resendButtonBuilder!(
+          context,
+          locked ? null : _handleResend,
+          _secondsLeft,
+        ),
+      );
+    }
+    final resendLabel = locked
+        ? (widget.resendCountdownBuilder?.call(_secondsLeft) ??
+            'Resend in ${_secondsLeft}s')
+        : widget.resendLabel;
     return Row(
       key: const ValueKey('resend'),
       mainAxisAlignment: MainAxisAlignment.center,
@@ -464,8 +580,8 @@ class _LightningOtpVerificationViewState
           ),
         ),
         GestureDetector(
-          onTap: widget.onResend,
-          child: Text(widget.resendLabel, style: effectiveResendLabelStyle),
+          onTap: locked ? null : _handleResend,
+          child: Text(resendLabel, style: effectiveResendLabelStyle),
         ),
       ],
     );

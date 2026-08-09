@@ -74,6 +74,14 @@ class OtpThemeData {
   /// Text style for action buttons (e.g. Continue button).
   final TextStyle? actionButtonStyle;
 
+  /// Text style for the resend label (tap-to-resend button).
+  /// Falls back to [resendTextStyle] when null.
+  final TextStyle? resendLabelStyle;
+
+  /// Text style for the continue / proceed button label.
+  /// Falls back to [actionButtonStyle] when null.
+  final TextStyle? continueLabelStyle;
+
   /// Height of OTP input boxes.
   final double? boxHeight;
 
@@ -109,6 +117,8 @@ class OtpThemeData {
     this.verifyingLabelStyle,
     this.verifiedLabelStyle,
     this.actionButtonStyle,
+    this.resendLabelStyle,
+    this.continueLabelStyle,
     this.boxHeight,
     this.spacing,
     this.borderRadius,
@@ -140,6 +150,8 @@ class OtpThemeData {
     TextStyle? verifyingLabelStyle,
     TextStyle? verifiedLabelStyle,
     TextStyle? actionButtonStyle,
+    TextStyle? resendLabelStyle,
+    TextStyle? continueLabelStyle,
     double? boxHeight,
     double? spacing,
     double? borderRadius,
@@ -169,6 +181,8 @@ class OtpThemeData {
       verifyingLabelStyle: verifyingLabelStyle ?? this.verifyingLabelStyle,
       verifiedLabelStyle: verifiedLabelStyle ?? this.verifiedLabelStyle,
       actionButtonStyle: actionButtonStyle ?? this.actionButtonStyle,
+      resendLabelStyle: resendLabelStyle ?? this.resendLabelStyle,
+      continueLabelStyle: continueLabelStyle ?? this.continueLabelStyle,
       boxHeight: boxHeight ?? this.boxHeight,
       spacing: spacing ?? this.spacing,
       borderRadius: borderRadius ?? this.borderRadius,

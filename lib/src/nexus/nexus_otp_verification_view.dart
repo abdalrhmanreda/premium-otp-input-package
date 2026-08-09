@@ -1,5 +1,5 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../theme/otp_theme.dart';
 import 'nexus_otp_input.dart';
 
@@ -135,6 +135,41 @@ class NexusOtpVerificationView extends StatefulWidget {
   /// Whether the grabber bar is drawn at the top of the sheet.
   final bool showHandle;
 
+  /// Called when the continue button is tapped.
+  final VoidCallback? onContinue;
+
+  /// Whether a continue button is shown instead of the lock label after success.
+  final bool showContinueButton;
+
+  /// Label of the continue button.
+  final String continueLabel;
+
+  /// Custom text style for the continue button.
+  final TextStyle? continueLabelStyle;
+
+  /// Builds the locked resend label. Receives the seconds remaining.
+  final String Function(int secondsLeft)? resendCountdownBuilder;
+
+  /// How long the resend action stays locked after it is tapped.
+  final Duration resendCooldown;
+
+  /// Custom builder for the header title/subtitle block.
+  final Widget Function(BuildContext context, bool isSuccess)? headerBuilder;
+
+  /// Custom builder for the entire footer block.
+  final Widget Function(
+    BuildContext context,
+    bool isSuccess,
+    bool isVerifying,
+  )? footerBuilder;
+
+  /// Custom builder for the resend action button.
+  final Widget Function(
+    BuildContext context,
+    VoidCallback? onResend,
+    int secondsLeft,
+  )? resendButtonBuilder;
+
   /// Creates a [NexusOtpVerificationView].
   const NexusOtpVerificationView({
     super.key,
@@ -178,6 +213,15 @@ class NexusOtpVerificationView extends StatefulWidget {
     this.verifyingLabel = 'Verifying your code',
     this.verifiedLabel = 'Verified and Secure',
     this.showHandle = true,
+    this.onContinue,
+    this.showContinueButton = false,
+    this.continueLabel = 'Continue',
+    this.continueLabelStyle,
+    this.resendCountdownBuilder,
+    this.resendCooldown = const Duration(seconds: 30),
+    this.headerBuilder,
+    this.footerBuilder,
+    this.resendButtonBuilder,
   });
 
   @override
@@ -188,12 +232,49 @@ class NexusOtpVerificationView extends StatefulWidget {
 class _NexusOtpVerificationViewState extends State<NexusOtpVerificationView> {
   bool _showVerifiedCopy = false;
 
+  Timer? _countdown;
+  int _secondsLeft = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _startCountdown();
+  }
+
+  void _startCountdown() {
+    _countdown?.cancel();
+    _secondsLeft = widget.resendCooldown.inSeconds;
+    if (_secondsLeft <= 0) return;
+    setState(() {});
+    _countdown = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() {
+        if (_secondsLeft > 0) _secondsLeft--;
+        if (_secondsLeft == 0) _countdown?.cancel();
+      });
+    });
+  }
+
+  void _handleResend() {
+    widget.onResend?.call();
+    _startCountdown();
+  }
+
   @override
   void didUpdateWidget(covariant NexusOtpVerificationView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!widget.isSuccess && oldWidget.isSuccess) {
       setState(() => _showVerifiedCopy = false);
+      _startCountdown();
     }
+    if (widget.isSuccess && !oldWidget.isSuccess) _countdown?.cancel();
+    if (widget.resendCooldown != oldWidget.resendCooldown) _startCountdown();
+  }
+
+  @override
+  void dispose() {
+    _countdown?.cancel();
+    super.dispose();
   }
 
   void _onFinaleCompleted() {
@@ -241,14 +322,14 @@ class _NexusOtpVerificationViewState extends State<NexusOtpVerificationView> {
 
     final titleStyle = widget.titleStyle ??
         theme?.titleStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 24,
           fontWeight: FontWeight.bold,
           color: headingColor,
         );
     final subtitleStyle = widget.subtitleStyle ??
         theme?.subtitleStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w500,
           color: bodyColor,
@@ -256,7 +337,7 @@ class _NexusOtpVerificationViewState extends State<NexusOtpVerificationView> {
         );
     final digitStyle = widget.digitTextStyle ??
         theme?.digitTextStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: widget.boxHeight * 0.42,
           fontWeight: FontWeight.w600,
           color: isDarkCard ? const Color(0xFFF5F5F7) : const Color(0xFF0F172A),
@@ -300,29 +381,31 @@ class _NexusOtpVerificationViewState extends State<NexusOtpVerificationView> {
                 ),
               ),
             ),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 420),
-            child: Column(
-              key: ValueKey(verified),
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  verified ? widget.successTitle : widget.title,
-                  textAlign: TextAlign.center,
-                  style: verified ? successTStyle : titleStyle,
+          widget.headerBuilder != null
+              ? widget.headerBuilder!(context, verified)
+              : AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 420),
+                  child: Column(
+                    key: ValueKey(verified),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        verified ? widget.successTitle : widget.title,
+                        textAlign: TextAlign.center,
+                        style: verified ? successTStyle : titleStyle,
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        verified
+                            ? widget.successSubtitle
+                            : widget.subtitle ??
+                                "We've sent a ${widget.length}-digit code to your phone.\nIt'll auto-verify once entered.",
+                        textAlign: TextAlign.center,
+                        style: verified ? successSStyle : subtitleStyle,
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  verified
-                      ? widget.successSubtitle
-                      : widget.subtitle ??
-                          "We've sent a ${widget.length}-digit code to your phone.\nIt'll auto-verify once entered.",
-                  textAlign: TextAlign.center,
-                  style: verified ? successSStyle : subtitleStyle,
-                ),
-              ],
-            ),
-          ),
           const SizedBox(height: 34),
           NexusOtpInput(
             length: widget.length,
@@ -346,25 +429,27 @@ class _NexusOtpVerificationViewState extends State<NexusOtpVerificationView> {
             onSuccessAnimationCompleted: _onFinaleCompleted,
           ),
           const SizedBox(height: 30),
-          SizedBox(
-            height: 22,
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 380),
-              switchInCurve: Curves.easeOutCubic,
-              switchOutCurve: Curves.easeInCubic,
-              transitionBuilder: (child, animation) => FadeTransition(
-                opacity: animation,
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0, 0.5),
-                    end: Offset.zero,
-                  ).animate(animation),
-                  child: child,
+          widget.footerBuilder != null
+              ? widget.footerBuilder!(context, verified, widget.isVerifying)
+              : SizedBox(
+                  height: 22,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 380),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 0.5),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
+                    ),
+                    child: _buildFooter(verified, bodyColor, headingColor, success, theme),
+                  ),
                 ),
-              ),
-              child: _buildFooter(verified, bodyColor, headingColor, success),
-            ),
-          ),
         ],
       ),
     );
@@ -375,8 +460,24 @@ class _NexusOtpVerificationViewState extends State<NexusOtpVerificationView> {
     Color bodyColor,
     Color resendColor,
     Color success,
+    OtpThemeData? theme,
   ) {
     if (verified) {
+      if (widget.showContinueButton) {
+        return Center(
+          key: const ValueKey('continue'),
+          child: TextButton(
+            onPressed: widget.onContinue,
+            child: Text(
+              widget.continueLabel,
+              style: widget.continueLabelStyle ??
+                  theme?.continueLabelStyle ??
+                  theme?.actionButtonStyle ??
+                  TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: success),
+            ),
+          ),
+        );
+      }
       return Row(
         key: const ValueKey('verified'),
         mainAxisAlignment: MainAxisAlignment.center,
@@ -386,11 +487,8 @@ class _NexusOtpVerificationViewState extends State<NexusOtpVerificationView> {
           Text(
             widget.verifiedLabel,
             style: widget.verifiedLabelStyle ??
-                GoogleFonts.outfit(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: success,
-                ),
+                theme?.verifiedLabelStyle ??
+                TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: success),
           ),
         ],
       );
@@ -407,7 +505,7 @@ class _NexusOtpVerificationViewState extends State<NexusOtpVerificationView> {
         child: Text(
           widget.verifyingLabel,
           style: widget.verifyingLabelStyle ??
-              GoogleFonts.outfit(
+              TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
                 color: bodyColor,
@@ -416,30 +514,46 @@ class _NexusOtpVerificationViewState extends State<NexusOtpVerificationView> {
       );
     }
 
+    final locked = _secondsLeft > 0;
+    if (widget.resendButtonBuilder != null) {
+      return Container(
+        key: const ValueKey('resend_custom'),
+        child: widget.resendButtonBuilder!(
+          context,
+          locked ? null : _handleResend,
+          _secondsLeft,
+        ),
+      );
+    }
+    final label = locked
+        ? (widget.resendCountdownBuilder?.call(_secondsLeft) ??
+            'Resend in ${_secondsLeft}s')
+        : widget.resendLabel;
     return Row(
       key: const ValueKey('resend'),
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        // Ellipsize the hint rather than overflow the sheet on narrow screens;
-        // the tappable label always stays visible.
         Flexible(
           child: Text(
             widget.resendHint,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: widget.resendHintStyle ??
-                GoogleFonts.outfit(fontSize: 14, color: bodyColor),
+                theme?.hintTextStyle ??
+                TextStyle(fontSize: 14, color: bodyColor),
           ),
         ),
         GestureDetector(
-          onTap: widget.onResend,
+          onTap: locked ? null : _handleResend,
           child: Text(
-            widget.resendLabel,
+            label,
             style: widget.resendLabelStyle ??
-                GoogleFonts.outfit(
+                theme?.resendLabelStyle ??
+                theme?.resendTextStyle ??
+                TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: resendColor,
+                  color: locked ? bodyColor : resendColor,
                 ),
           ),
         ),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:premium_otp_input/premium_otp_input.dart';
 
 void main() {
@@ -49,7 +48,7 @@ class _MyAppState extends State<MyApp> {
   }
 }
 
-enum DemoStyle { nexus, sigil, liquid, lightning, motion, standard }
+enum DemoStyle { blob, nexus, sigil, liquid, lightning, motion, standard }
 
 class OtpDemoScreen extends StatefulWidget {
   final bool isGlobalDark;
@@ -82,10 +81,13 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
   final TextEditingController _nexusController = TextEditingController();
   final FocusNode _nexusFocusNode = FocusNode();
 
+  final TextEditingController _blobController = TextEditingController();
+  final FocusNode _blobFocusNode = FocusNode();
+
   final TextEditingController _standardController = TextEditingController();
   final FocusNode _standardFocusNode = FocusNode();
 
-  DemoStyle _currentStyle = DemoStyle.nexus;
+  DemoStyle _currentStyle = DemoStyle.blob;
 
   // Widget States
   bool _isVerifying = false;
@@ -118,6 +120,8 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
     _motionFocusNode.dispose();
     _nexusController.dispose();
     _nexusFocusNode.dispose();
+    _blobController.dispose();
+    _blobFocusNode.dispose();
     _standardController.dispose();
     _standardFocusNode.dispose();
     super.dispose();
@@ -133,6 +137,7 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
       _lightningController.clear();
       _motionController.clear();
       _nexusController.clear();
+      _blobController.clear();
       _standardController.clear();
     });
     _focusActiveNode();
@@ -150,6 +155,8 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
         _motionFocusNode.requestFocus();
       case DemoStyle.nexus:
         _nexusFocusNode.requestFocus();
+      case DemoStyle.blob:
+        _blobFocusNode.requestFocus();
       case DemoStyle.standard:
         _standardFocusNode.requestFocus();
     }
@@ -218,7 +225,7 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
               children: [
                 Text(
                   'Premium OTP Input',
-                  style: GoogleFonts.outfit(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: textPrimary,
@@ -226,7 +233,7 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
                 ),
                 Text(
                   'v1.2.0 • Ultra Creative Flutter Suite',
-                  style: GoogleFonts.outfit(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
                     color: textSecondary,
@@ -334,7 +341,7 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
                   children: [
                     Text(
                       styleInfo.name,
-                      style: GoogleFonts.outfit(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                         color: textPrimary,
@@ -351,7 +358,7 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
                       ),
                       child: Text(
                         styleInfo.tag,
-                        style: GoogleFonts.outfit(
+                        style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                           color: styleInfo.accentColor,
@@ -372,7 +379,7 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
                       ),
                       child: Text(
                         '🔑 Code: ${styleInfo.correctCode}',
-                        style: GoogleFonts.outfit(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           color: const Color(0xFF22C55E),
@@ -384,7 +391,7 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
                 const SizedBox(height: 4),
                 Text(
                   styleInfo.description,
-                  style: GoogleFonts.outfit(
+                  style: TextStyle(
                     fontSize: 13,
                     color: textSecondary,
                   ),
@@ -460,7 +467,7 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
                       const SizedBox(width: 8),
                       Text(
                         info.shortName,
-                        style: GoogleFonts.outfit(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight:
                               isSelected ? FontWeight.bold : FontWeight.w600,
@@ -581,6 +588,25 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
               );
             },
           ),
+        DemoStyle.blob => BlobOtpVerificationView(
+            key: ValueKey('blob_$_isEffectiveDark'),
+            length: 4,
+            isDark: _isEffectiveDark,
+            controller: _blobController,
+            focusNode: _blobFocusNode,
+            isSuccess: _isSuccess,
+            isError: _isError,
+            isVerifying: _isVerifying,
+            onCompleted: (val) => _simulateCompletion(val, '5454'),
+            onResend: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('🫧 Resent Blob OTP Code (Try "5454")'),
+                  backgroundColor: Color(0xFFFF6A2A),
+                ),
+              );
+            },
+          ),
         DemoStyle.standard => Container(
             padding: const EdgeInsets.all(28),
             decoration: BoxDecoration(
@@ -596,7 +622,7 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
               children: [
                 Text(
                   'Standard Premium OTP',
-                  style: GoogleFonts.outfit(
+                  style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                     color: _isEffectiveDark ? Colors.white : const Color(0xFF0F172A),
@@ -605,7 +631,7 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
                 const SizedBox(height: 6),
                 Text(
                   'Fully configurable standard input widget',
-                  style: GoogleFonts.outfit(
+                  style: TextStyle(
                     fontSize: 13,
                     color: _isEffectiveDark
                         ? const Color(0xFF94A3B8)
@@ -636,7 +662,7 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
                   boxBackgroundColor: _isEffectiveDark
                       ? const Color(0xFF0F172A)
                       : const Color(0xFFF8FAFC),
-                  textStyle: GoogleFonts.outfit(
+                  textStyle: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                     color: _isEffectiveDark ? Colors.white : const Color(0xFF0F172A),
@@ -675,7 +701,7 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
               const SizedBox(width: 10),
               Text(
                 'Customize Standard Properties',
-                style: GoogleFonts.outfit(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: textPrimary,
@@ -688,7 +714,7 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
           // Entry animation style
           Text(
             'Digit Entry Animation:',
-            style: GoogleFonts.outfit(
+            style: TextStyle(
                 fontSize: 13, fontWeight: FontWeight.w600, color: textSecondary),
           ),
           const SizedBox(height: 8),
@@ -709,7 +735,7 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
           // Success animation style
           Text(
             'Success Animation Style:',
-            style: GoogleFonts.outfit(
+            style: TextStyle(
                 fontSize: 13, fontWeight: FontWeight.w600, color: textSecondary),
           ),
           const SizedBox(height: 8),
@@ -732,7 +758,7 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
             children: [
               Text(
                 'Box Height (${_boxHeight.toInt()}px):',
-                style: GoogleFonts.outfit(
+                style: TextStyle(
                     fontSize: 13, fontWeight: FontWeight.w600, color: textSecondary),
               ),
               Expanded(
@@ -751,7 +777,7 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
             children: [
               Text(
                 'Border Radius (${_borderRadius.toInt()}px):',
-                style: GoogleFonts.outfit(
+                style: TextStyle(
                     fontSize: 13, fontWeight: FontWeight.w600, color: textSecondary),
               ),
               Expanded(
@@ -772,7 +798,7 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
             children: [
               Text(
                 'Obscure Text (PIN Mode):',
-                style: GoogleFonts.outfit(
+                style: TextStyle(
                     fontSize: 13, fontWeight: FontWeight.w600, color: textSecondary),
               ),
               Switch(
@@ -846,6 +872,15 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
           correctCode: '1234',
           icon: Icons.motion_photos_on_rounded,
           accentColor: const Color(0xFF6366F1),
+        ),
+      DemoStyle.blob => _StyleMeta(
+          name: 'Blob Chomp',
+          shortName: 'Blob',
+          tag: 'ARCADE',
+          description: 'A chomping blob hatches from the first slot, eats its way across the code, then morphs into the verified badge.',
+          correctCode: '5454',
+          icon: Icons.bubble_chart_rounded,
+          accentColor: const Color(0xFFFF6A2A),
         ),
       DemoStyle.standard => _StyleMeta(
           name: 'Standard Premium',

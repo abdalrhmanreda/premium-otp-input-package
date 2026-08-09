@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// A premium, individual OTP slot box designed as a glass container filled with
 /// animated wavy liquid, floating bubbles, and subtle light reflections.
@@ -381,7 +380,7 @@ class _LiquidWaterBoxState extends State<LiquidWaterBox>
                   child: Text(
                     widget.char,
                     style: widget.textStyle ??
-                        GoogleFonts.outfit(
+                        TextStyle(
                           fontSize: widget.boxHeight * 0.375,
                           fontWeight: FontWeight.bold,
                           color: (widget.boxBackgroundColor.computeLuminance() > 0.5)

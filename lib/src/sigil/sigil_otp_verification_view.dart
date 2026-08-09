@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'sigil_autofill_toast.dart';
 import 'sigil_otp_input.dart';
 import '../theme/otp_theme.dart';
@@ -160,6 +159,23 @@ class SigilOtpVerificationView extends StatefulWidget {
   /// Custom text style for entered digits.
   final TextStyle? digitTextStyle;
 
+  /// Custom builder for the header title/subtitle block.
+  final Widget Function(BuildContext context, bool isSuccess)? headerBuilder;
+
+  /// Custom builder for the entire footer block.
+  final Widget Function(
+    BuildContext context,
+    bool isSuccess,
+    bool isVerifying,
+  )? footerBuilder;
+
+  /// Custom builder for the resend action button.
+  final Widget Function(
+    BuildContext context,
+    VoidCallback? onResend,
+    int secondsLeft,
+  )? resendButtonBuilder;
+
   /// Creates a [SigilOtpVerificationView].
   const SigilOtpVerificationView({
     super.key,
@@ -210,6 +226,9 @@ class SigilOtpVerificationView extends StatefulWidget {
     this.verifyingLabelStyle,
     this.continueLabelStyle,
     this.digitTextStyle,
+    this.headerBuilder,
+    this.footerBuilder,
+    this.resendButtonBuilder,
   });
 
   @override
@@ -383,7 +402,7 @@ class _SigilOtpVerificationViewState extends State<SigilOtpVerificationView> {
 
     final effectiveDigitStyle = widget.digitTextStyle ??
         otpTheme?.digitTextStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: widget.boxHeight * 0.42,
           fontWeight: FontWeight.w600,
           color: effectiveHeadingColor,
@@ -435,7 +454,9 @@ class _SigilOtpVerificationViewState extends State<SigilOtpVerificationView> {
             ),
           ),
           const SizedBox(height: 26),
-          _buildCopy(verified, otpTheme, effectiveHeadingColor, effectiveBodyColor),
+          widget.headerBuilder != null
+              ? widget.headerBuilder!(context, verified)
+              : _buildCopy(verified, otpTheme, effectiveHeadingColor, effectiveBodyColor),
           const SizedBox(height: 28),
           SigilOtpInput(
             length: widget.length,
@@ -459,7 +480,9 @@ class _SigilOtpVerificationViewState extends State<SigilOtpVerificationView> {
             textStyle: effectiveDigitStyle,
           ),
           const SizedBox(height: 26),
-          _buildFooter(verified, otpTheme, isDarkTheme, effectiveBodyColor, effectiveRingColor, effectiveSuccessColor),
+          widget.footerBuilder != null
+              ? widget.footerBuilder!(context, verified, widget.isVerifying)
+              : _buildFooter(verified, otpTheme, isDarkTheme, effectiveBodyColor, effectiveRingColor, effectiveSuccessColor),
         ],
       ),
     );
@@ -468,7 +491,7 @@ class _SigilOtpVerificationViewState extends State<SigilOtpVerificationView> {
   Widget _buildCopy(bool verified, OtpThemeData? otpTheme, Color headingColor, Color bodyColor) {
     final effectiveTitleStyle = widget.titleStyle ??
         otpTheme?.titleStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 22,
           fontWeight: FontWeight.w600,
           color: headingColor,
@@ -476,7 +499,7 @@ class _SigilOtpVerificationViewState extends State<SigilOtpVerificationView> {
 
     final effectiveSuccessTitleStyle = widget.successTitleStyle ??
         otpTheme?.successTitleStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 22,
           fontWeight: FontWeight.w600,
           color: headingColor,
@@ -484,7 +507,7 @@ class _SigilOtpVerificationViewState extends State<SigilOtpVerificationView> {
 
     final effectiveSuccessSubtitleStyle = widget.successSubtitleStyle ??
         otpTheme?.successSubtitleStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 14,
           color: bodyColor,
         );
@@ -516,7 +539,7 @@ class _SigilOtpVerificationViewState extends State<SigilOtpVerificationView> {
   Widget _buildSubtitle(OtpThemeData? otpTheme, Color headingColor, Color bodyColor) {
     final style = widget.subtitleStyle ??
         otpTheme?.subtitleStyle ??
-        GoogleFonts.outfit(fontSize: 14, color: bodyColor);
+        TextStyle(fontSize: 14, color: bodyColor);
 
     if (widget.subtitle != null) {
       return Text(widget.subtitle!, textAlign: TextAlign.center, style: style);
@@ -597,7 +620,7 @@ class _SigilOtpVerificationViewState extends State<SigilOtpVerificationView> {
   Widget _buildFooterContent(bool verified, OtpThemeData? otpTheme, bool isDarkTheme, Color bodyColor, Color ringColor, Color successColor) {
     final effectiveVerifyingStyle = widget.verifyingLabelStyle ??
         otpTheme?.verifyingLabelStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w500,
           color: ringColor,
@@ -605,9 +628,10 @@ class _SigilOtpVerificationViewState extends State<SigilOtpVerificationView> {
 
     final effectiveResendHintStyle = widget.resendHintStyle ??
         otpTheme?.hintTextStyle ??
-        GoogleFonts.outfit(fontSize: 14, color: bodyColor);
+        TextStyle(fontSize: 14, color: bodyColor);
 
     final effectiveResendLabelStyle = widget.resendLabelStyle ??
+        otpTheme?.resendLabelStyle ??
         otpTheme?.resendTextStyle;
 
     if (verified) {
@@ -619,7 +643,7 @@ class _SigilOtpVerificationViewState extends State<SigilOtpVerificationView> {
         label: widget.continueLabel,
         color: successColor,
         isDark: isDarkTheme,
-        textStyle: widget.continueLabelStyle ?? otpTheme?.actionButtonStyle,
+        textStyle: widget.continueLabelStyle ?? otpTheme?.continueLabelStyle ?? otpTheme?.actionButtonStyle,
         onPressed: widget.onContinue,
       );
     }
@@ -637,6 +661,16 @@ class _SigilOtpVerificationViewState extends State<SigilOtpVerificationView> {
     }
 
     final locked = _secondsLeft > 0;
+    if (widget.resendButtonBuilder != null) {
+      return Container(
+        key: const ValueKey('resend_custom'),
+        child: widget.resendButtonBuilder!(
+          context,
+          locked ? null : _handleResend,
+          _secondsLeft,
+        ),
+      );
+    }
     final label = locked
         ? (widget.resendCountdownBuilder?.call(_secondsLeft) ??
             'Resend in ${_secondsLeft}s')
@@ -688,7 +722,7 @@ class _ResendChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveStyle = textStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w500,
           color: color,
@@ -744,7 +778,7 @@ class _ContinueButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveStyle = textStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 15,
           fontWeight: FontWeight.w600,
           color: isDark ? color : Colors.white,

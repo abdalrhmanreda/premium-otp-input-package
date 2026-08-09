@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'liquid_otp_input.dart';
 import '../theme/otp_theme.dart';
 
@@ -115,6 +114,34 @@ class LiquidOtpVerificationView extends StatefulWidget {
   /// Custom text style for the entered digits in the OTP boxes.
   final TextStyle? digitTextStyle;
 
+  /// Label shown in the footer while [isVerifying] is true.
+  final String verifyingLabel;
+
+  /// Label shown in the footer once [isSuccess] is true.
+  final String verifiedLabel;
+
+  /// Custom text style for the verifying status label.
+  final TextStyle? verifyingLabelStyle;
+
+  /// Custom text style for the verified status label.
+  final TextStyle? verifiedLabelStyle;
+
+  /// Custom builder for the header title/subtitle block.
+  final Widget Function(BuildContext context, bool isSuccess)? headerBuilder;
+
+  /// Custom builder for the entire footer block.
+  final Widget Function(
+    BuildContext context,
+    bool isSuccess,
+    bool isVerifying,
+  )? footerBuilder;
+
+  /// Custom builder for the resend action button.
+  final Widget Function(
+    BuildContext context,
+    VoidCallback? onResend,
+  )? resendButtonBuilder;
+
   /// Creates a [LiquidOtpVerificationView] widget.
   const LiquidOtpVerificationView({
     super.key,
@@ -154,6 +181,13 @@ class LiquidOtpVerificationView extends StatefulWidget {
     this.hintTextStyle,
     this.resendTextStyle,
     this.digitTextStyle,
+    this.verifyingLabel = 'Verifying your code…',
+    this.verifiedLabel = 'Verified and Secure',
+    this.verifyingLabelStyle,
+    this.verifiedLabelStyle,
+    this.headerBuilder,
+    this.footerBuilder,
+    this.resendButtonBuilder,
   });
 
   @override
@@ -257,7 +291,7 @@ class _LiquidOtpVerificationViewState extends State<LiquidOtpVerificationView>
 
     final effectiveHeadingStyle = widget.headingTextStyle ??
         otpTheme?.titleStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 24,
           fontWeight: FontWeight.bold,
           color: effectiveHeadingTextColor,
@@ -265,7 +299,7 @@ class _LiquidOtpVerificationViewState extends State<LiquidOtpVerificationView>
 
     final effectiveSubtitleStyle = widget.subtitleTextStyle ??
         otpTheme?.subtitleStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w500,
           color: effectiveSubtitleTextColor,
@@ -273,7 +307,7 @@ class _LiquidOtpVerificationViewState extends State<LiquidOtpVerificationView>
 
     final effectiveBodyStyle = widget.bodyTextStyle ??
         otpTheme?.bodyStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w600,
           color: effectiveBodyTextColor,
@@ -281,7 +315,7 @@ class _LiquidOtpVerificationViewState extends State<LiquidOtpVerificationView>
 
     final effectiveSuccessBodyStyle = widget.successBodyTextStyle ??
         otpTheme?.successTitleStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w600,
           color: effectiveSuccessColor,
@@ -289,14 +323,14 @@ class _LiquidOtpVerificationViewState extends State<LiquidOtpVerificationView>
 
     final effectiveHintStyle = widget.hintTextStyle ??
         otpTheme?.hintTextStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 14,
           color: effectiveHintTextColor,
         );
 
     final effectiveDigitStyle = widget.digitTextStyle ??
         otpTheme?.digitTextStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: widget.boxHeight * 0.4,
           fontWeight: FontWeight.bold,
           color: effectiveHeadingTextColor,
@@ -304,7 +338,7 @@ class _LiquidOtpVerificationViewState extends State<LiquidOtpVerificationView>
 
     final effectiveResendStyle = widget.resendTextStyle ??
         otpTheme?.resendTextStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.bold,
           color: effectivePrimaryColor,
@@ -373,44 +407,48 @@ class _LiquidOtpVerificationViewState extends State<LiquidOtpVerificationView>
             ),
             const SizedBox(height: 16),
 
-            Text(
-              widget.headingText,
-              textAlign: TextAlign.center,
-              style: effectiveHeadingStyle,
-            ),
-            const SizedBox(height: 4),
-
-            Text(
-              widget.subtitleText,
-              textAlign: TextAlign.center,
-              style: effectiveSubtitleStyle,
-            ),
-            const SizedBox(height: 28),
-
-            Center(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 250),
-                switchInCurve: Curves.easeIn,
-                switchOutCurve: Curves.easeOut,
-                transitionBuilder: (child, animation) {
-                  return SlideTransition(
-                    position: Tween<Offset>(
-                      begin: const Offset(0.0, 0.25),
-                      end: Offset.zero,
-                    ).animate(animation),
-                    child: FadeTransition(
-                      opacity: animation,
-                      child: child,
-                    ),
-                  );
-                },
-                child: Text(
-                  widget.isSuccess ? widget.successBodyText : widget.bodyText,
-                  key: ValueKey<bool>(widget.isSuccess),
-                  style: widget.isSuccess ? effectiveSuccessBodyStyle : effectiveBodyStyle,
-                ),
-              ),
-            ),
+            widget.headerBuilder != null
+                ? widget.headerBuilder!(context, widget.isSuccess)
+                : Column(
+                    children: [
+                      Text(
+                        widget.headingText,
+                        textAlign: TextAlign.center,
+                        style: effectiveHeadingStyle,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        widget.subtitleText,
+                        textAlign: TextAlign.center,
+                        style: effectiveSubtitleStyle,
+                      ),
+                      const SizedBox(height: 28),
+                      Center(
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 250),
+                          switchInCurve: Curves.easeIn,
+                          switchOutCurve: Curves.easeOut,
+                          transitionBuilder: (child, animation) {
+                            return SlideTransition(
+                              position: Tween<Offset>(
+                                begin: const Offset(0.0, 0.25),
+                                end: Offset.zero,
+                              ).animate(animation),
+                              child: FadeTransition(
+                                opacity: animation,
+                                child: child,
+                              ),
+                            );
+                          },
+                          child: Text(
+                            widget.isSuccess ? widget.successBodyText : widget.bodyText,
+                            key: ValueKey<bool>(widget.isSuccess),
+                            style: widget.isSuccess ? effectiveSuccessBodyStyle : effectiveBodyStyle,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
             const SizedBox(height: 16),
 
             LiquidOtpInput(
@@ -435,23 +473,65 @@ class _LiquidOtpVerificationViewState extends State<LiquidOtpVerificationView>
             ),
             const SizedBox(height: 24),
 
-            if (!widget.isSuccess)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    widget.hintText,
-                    style: effectiveHintStyle,
+            widget.footerBuilder != null
+                ? widget.footerBuilder!(context, widget.isSuccess, widget.isVerifying)
+                : Column(
+                    children: [
+                      if (!widget.isSuccess && !widget.isVerifying)
+                        widget.resendButtonBuilder != null
+                            ? widget.resendButtonBuilder!(context, widget.onResend)
+                            : Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    widget.hintText,
+                                    style: effectiveHintStyle,
+                                  ),
+                                  GestureDetector(
+                                    onTap: widget.onResend,
+                                    child: Text(
+                                      widget.resendText,
+                                      style: effectiveResendStyle,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                      if (widget.isVerifying)
+                        Center(
+                          child: Text(
+                            widget.verifyingLabel,
+                            textAlign: TextAlign.center,
+                            style: widget.verifyingLabelStyle ??
+                                otpTheme?.verifyingLabelStyle ??
+                                TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  color: effectivePrimaryColor,
+                                ),
+                          ),
+                        ),
+                      if (widget.isSuccess)
+                        Center(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.lock_rounded, size: 14, color: effectiveSuccessColor),
+                              const SizedBox(width: 6),
+                              Text(
+                                widget.verifiedLabel,
+                                style: widget.verifiedLabelStyle ??
+                                    otpTheme?.verifiedLabelStyle ??
+                                    TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: effectiveSuccessColor,
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
-                  GestureDetector(
-                    onTap: widget.onResend,
-                    child: Text(
-                      widget.resendText,
-                      style: effectiveResendStyle,
-                    ),
-                  ),
-                ],
-              ),
           ],
         ),
       ),

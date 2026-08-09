@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// The message bubble that slides in over the footer when the code arrives.
 ///
@@ -118,7 +117,7 @@ class SigilAutofillToast extends StatelessWidget {
     final tail = parts.length > 1 ? parts.sublist(1).join(code) : '';
 
     final effectiveChannelStyle = channelLabelStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w600,
           letterSpacing: 1.2,
@@ -126,7 +125,7 @@ class SigilAutofillToast extends StatelessWidget {
         );
 
     final effectiveMessageStyle = messageStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w400,
           color: effectiveText,
@@ -136,7 +135,7 @@ class SigilAutofillToast extends StatelessWidget {
         effectiveMessageStyle.copyWith(fontWeight: FontWeight.w700);
 
     final effectiveActionStyle = actionLabelStyle ??
-        GoogleFonts.outfit(
+        TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
           color: effectiveActionText,
