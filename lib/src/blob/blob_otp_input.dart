@@ -4,6 +4,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../common/otp_focus_keeper.dart';
 import 'blob_otp_box.dart';
 import 'blob_painter.dart';
 
@@ -121,6 +122,7 @@ class _BlobOtpInputState extends State<BlobOtpInput>
     with TickerProviderStateMixin {
   late TextEditingController _controller;
   late FocusNode _focusNode;
+  late OtpFocusKeeper _focusKeeper;
   late String _lastValue;
 
   int _focusIndex = -1;
@@ -164,6 +166,8 @@ class _BlobOtpInputState extends State<BlobOtpInput>
 
     _focusNode.addListener(_onFocusChange);
     _controller.addListener(_onTextChange);
+    _focusKeeper = OtpFocusKeeper(focusNode: _focusNode, controller: _controller)
+      ..attach();
 
     _spawn = AnimationController(
       vsync: this,
@@ -247,6 +251,7 @@ class _BlobOtpInputState extends State<BlobOtpInput>
 
   @override
   void dispose() {
+    _focusKeeper.detach();
     _focusNode.removeListener(_onFocusChange);
     _controller.removeListener(_onTextChange);
     _finale.removeListener(_watchFinale);
@@ -441,7 +446,7 @@ class _BlobOtpInputState extends State<BlobOtpInput>
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
-        if (!_focusNode.hasFocus && !_started) _focusNode.requestFocus();
+        if (!_started) _focusKeeper.openKeyboard();
       },
       child: Stack(
         alignment: Alignment.center,

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../common/otp_focus_keeper.dart';
 import 'sigil_glow_painter.dart';
 import 'sigil_otp_box.dart';
 
@@ -125,6 +126,7 @@ class _SigilOtpInputState extends State<SigilOtpInput>
     with TickerProviderStateMixin {
   late TextEditingController _controller;
   late FocusNode _focusNode;
+  late OtpFocusKeeper _focusKeeper;
   bool _isFocused = false;
 
   /// Last value the callbacks were fired for, so a rebuild never fires twice.
@@ -151,6 +153,8 @@ class _SigilOtpInputState extends State<SigilOtpInput>
 
     _focusNode.addListener(_onFocusChange);
     _controller.addListener(_onTextChange);
+    _focusKeeper = OtpFocusKeeper(focusNode: _focusNode, controller: _controller)
+      ..attach();
 
     _electron = AnimationController(
       vsync: this,
@@ -203,6 +207,7 @@ class _SigilOtpInputState extends State<SigilOtpInput>
 
   @override
   void dispose() {
+    _focusKeeper.detach();
     _focusNode.removeListener(_onFocusChange);
     _controller.removeListener(_onTextChange);
     _electron.dispose();
@@ -266,9 +271,7 @@ class _SigilOtpInputState extends State<SigilOtpInput>
 
     return GestureDetector(
       onTap: () {
-        if (!_isCelebrating && !_focusNode.hasFocus) {
-          _focusNode.requestFocus();
-        }
+        if (!_isCelebrating) _focusKeeper.openKeyboard();
       },
       behavior: HitTestBehavior.opaque,
       child: Stack(

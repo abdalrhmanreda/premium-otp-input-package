@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../common/animated_checkmark.dart';
 import '../common/border_loading_painter.dart';
+import '../common/otp_focus_keeper.dart';
 import '../theme/otp_theme.dart';
 
 /// Animation style applied to character entry.
@@ -180,6 +181,7 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
     with TickerProviderStateMixin {
   late TextEditingController _controller;
   late FocusNode _focusNode;
+  late OtpFocusKeeper _focusKeeper;
   bool _isFocused = false;
   late AnimationController _bounceController;
   late Animation<double> _bounceAnimation;
@@ -193,6 +195,8 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
 
     _focusNode.addListener(_onFocusChange);
     _controller.addListener(_onTextChange);
+    _focusKeeper = OtpFocusKeeper(focusNode: _focusNode, controller: _controller)
+      ..attach();
 
     _bounceController = AnimationController(
       vsync: this,
@@ -250,6 +254,7 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
 
   @override
   void dispose() {
+    _focusKeeper.detach();
     _focusNode.removeListener(_onFocusChange);
     if (widget.focusNode == null) {
       _focusNode.dispose();
@@ -311,9 +316,7 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
 
     Widget content = GestureDetector(
       onTap: () {
-        if (!widget.isSuccess && !_focusNode.hasFocus) {
-          _focusNode.requestFocus();
-        }
+        if (!widget.isSuccess) _focusKeeper.openKeyboard();
       },
       behavior: HitTestBehavior.opaque,
       child: Stack(

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../common/otp_focus_keeper.dart';
 import 'motion_otp_box.dart';
 
 /// A premium OTP input widget that coordinates focus and the text entry
@@ -70,6 +71,7 @@ class _MotionOtpInputState extends State<MotionOtpInput>
     with TickerProviderStateMixin {
   late TextEditingController _controller;
   late FocusNode _focusNode;
+  late OtpFocusKeeper _focusKeeper;
   bool _isFocused = false;
 
   late AnimationController _intro;
@@ -87,6 +89,8 @@ class _MotionOtpInputState extends State<MotionOtpInput>
 
     _focusNode.addListener(_onFocusChange);
     _controller.addListener(_onTextChange);
+    _focusKeeper = OtpFocusKeeper(focusNode: _focusNode, controller: _controller)
+      ..attach();
 
     _intro = AnimationController(
       vsync: this,
@@ -164,6 +168,7 @@ class _MotionOtpInputState extends State<MotionOtpInput>
 
   @override
   void dispose() {
+    _focusKeeper.detach();
     _focusNode.removeListener(_onFocusChange);
     _controller.removeListener(_onTextChange);
     _intro.dispose();
@@ -234,9 +239,7 @@ class _MotionOtpInputState extends State<MotionOtpInput>
 
     return GestureDetector(
       onTap: () {
-        if (!_isCelebrating && !_focusNode.hasFocus) {
-          _focusNode.requestFocus();
-        }
+        if (!_isCelebrating) _focusKeeper.openKeyboard();
       },
       behavior: HitTestBehavior.opaque,
       child: Stack(

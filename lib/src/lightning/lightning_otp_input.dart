@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../common/otp_focus_keeper.dart';
 import 'lightning_glow_painter.dart';
 import 'lightning_otp_box.dart';
 
@@ -112,6 +113,7 @@ class _LightningOtpInputState extends State<LightningOtpInput>
     with TickerProviderStateMixin {
   late TextEditingController _controller;
   late FocusNode _focusNode;
+  late OtpFocusKeeper _focusKeeper;
   bool _isFocused = false;
 
   late AnimationController _finale;
@@ -127,6 +129,8 @@ class _LightningOtpInputState extends State<LightningOtpInput>
 
     _focusNode.addListener(_onFocusChange);
     _controller.addListener(_onTextChange);
+    _focusKeeper = OtpFocusKeeper(focusNode: _focusNode, controller: _controller)
+      ..attach();
 
     _finale = AnimationController(
       vsync: this,
@@ -178,6 +182,7 @@ class _LightningOtpInputState extends State<LightningOtpInput>
 
   @override
   void dispose() {
+    _focusKeeper.detach();
     _focusNode.removeListener(_onFocusChange);
     _controller.removeListener(_onTextChange);
     _finale.dispose();
@@ -223,9 +228,7 @@ class _LightningOtpInputState extends State<LightningOtpInput>
 
     return GestureDetector(
       onTap: () {
-        if (!_isCelebrating && !_focusNode.hasFocus) {
-          _focusNode.requestFocus();
-        }
+        if (!_isCelebrating) _focusKeeper.openKeyboard();
       },
       behavior: HitTestBehavior.opaque,
       child: Stack(

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../common/otp_focus_keeper.dart';
 import 'nexus_glow_painter.dart';
 import 'nexus_otp_box.dart';
 
@@ -133,6 +134,7 @@ class _NexusOtpInputState extends State<NexusOtpInput>
     with TickerProviderStateMixin {
   late TextEditingController _controller;
   late FocusNode _focusNode;
+  late OtpFocusKeeper _focusKeeper;
   bool _isFocused = false;
 
   /// Last value the callbacks were fired for, so a rebuild never fires twice.
@@ -168,6 +170,8 @@ class _NexusOtpInputState extends State<NexusOtpInput>
 
     _focusNode.addListener(_onFocusChange);
     _controller.addListener(_onTextChange);
+    _focusKeeper = OtpFocusKeeper(focusNode: _focusNode, controller: _controller)
+      ..attach();
 
     _finale = AnimationController(
       vsync: this,
@@ -238,6 +242,7 @@ class _NexusOtpInputState extends State<NexusOtpInput>
 
   @override
   void dispose() {
+    _focusKeeper.detach();
     _focusNode.removeListener(_onFocusChange);
     _controller.removeListener(_onTextChange);
     _finale.dispose();
@@ -311,9 +316,7 @@ class _NexusOtpInputState extends State<NexusOtpInput>
 
     return GestureDetector(
       onTap: () {
-        if (!_isCelebrating && !_focusNode.hasFocus) {
-          _focusNode.requestFocus();
-        }
+        if (!_isCelebrating) _focusKeeper.openKeyboard();
       },
       behavior: HitTestBehavior.opaque,
       child: Stack(

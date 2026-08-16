@@ -1,3 +1,9 @@
+## 0.5.1
+
+* **App Lifecycle Resilience**: Added `OtpFocusKeeper` to ensure OTP input state and platform text-input connection survive background round trips (e.g. switching to SMS app to copy code or Android autofill clearing).
+* **Keyboard Reconnection**: Automatic focus node bouncing and keyboard restoration when tapping OTP fields after returning from background.
+* **Text Retention**: Automatic capture and restoration of entered digits if cleared during background state changes.
+
 ## 0.5.0
 
 * **New Feature**: Added `BlobOtpVerificationView` and `BlobOtpInput` — an interactive arcade mascot style featuring a chomping blob that hatches from the first slot, opens its mouth to eat each entered digit, slides across the row, and morphs into a green verified checkmark badge with particle effects.

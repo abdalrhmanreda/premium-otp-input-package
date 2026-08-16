@@ -3,10 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:premium_otp_input/premium_otp_input.dart';
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
-  });
-
   Widget buildHarness({
     required TextEditingController controller,
     required bool Function() isVerifying,

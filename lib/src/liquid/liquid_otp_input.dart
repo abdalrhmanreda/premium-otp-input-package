@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../common/border_loading_painter.dart';
+import '../common/otp_focus_keeper.dart';
 import 'liquid_water_box.dart';
 
 /// A premium OTP/PIN input widget featuring the "Liquid Animation" style.
@@ -93,6 +94,7 @@ class _LiquidOtpInputState extends State<LiquidOtpInput>
     with TickerProviderStateMixin {
   late TextEditingController _controller;
   late FocusNode _focusNode;
+  late OtpFocusKeeper _focusKeeper;
   bool _isFocused = false;
 
   late AnimationController _successColorController;
@@ -107,6 +109,8 @@ class _LiquidOtpInputState extends State<LiquidOtpInput>
 
     _focusNode.addListener(_onFocusChange);
     _controller.addListener(_onTextChange);
+    _focusKeeper = OtpFocusKeeper(focusNode: _focusNode, controller: _controller)
+      ..attach();
 
     _successColorController = AnimationController(
       vsync: this,
@@ -153,6 +157,7 @@ class _LiquidOtpInputState extends State<LiquidOtpInput>
 
   @override
   void dispose() {
+    _focusKeeper.detach();
     _focusNode.removeListener(_onFocusChange);
     _controller.removeListener(_onTextChange);
 
@@ -186,9 +191,7 @@ class _LiquidOtpInputState extends State<LiquidOtpInput>
 
     return GestureDetector(
       onTap: () {
-        if (!widget.isSuccess && !_focusNode.hasFocus) {
-          _focusNode.requestFocus();
-        }
+        if (!widget.isSuccess) _focusKeeper.openKeyboard();
       },
       behavior: HitTestBehavior.opaque,
       child: Stack(

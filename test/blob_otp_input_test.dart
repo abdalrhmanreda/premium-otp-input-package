@@ -3,10 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:premium_otp_input/premium_otp_input.dart';
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
-  });
-
   /// The blob chains its stages on awaited controllers, so the sequence only
   /// advances if it gets real frames — a single long [WidgetTester.pump] would
   /// stall it between stages.
