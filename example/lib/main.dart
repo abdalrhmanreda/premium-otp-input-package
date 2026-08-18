@@ -191,15 +191,15 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
     }
   }
 
-
-
   @override
   Widget build(BuildContext context) {
     final isDark = widget.isGlobalDark;
     final bg = isDark ? const Color(0xFF0B0F19) : const Color(0xFFF1F5F9);
     final cardBg = isDark ? const Color(0xFF131C2E) : Colors.white;
     final textPrimary = isDark ? Colors.white : const Color(0xFF0F172A);
-    final textSecondary = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final textSecondary = isDark
+        ? const Color(0xFF94A3B8)
+        : const Color(0xFF64748B);
 
     return Scaffold(
       backgroundColor: bg,
@@ -217,7 +217,11 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
                 ),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.shield_outlined, color: Colors.white, size: 20),
+              child: const Icon(
+                Icons.shield_outlined,
+                color: Colors.white,
+                size: 20,
+              ),
             ),
             const SizedBox(width: 12),
             Column(
@@ -272,14 +276,18 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
                 _buildStyleSelector(isDark),
                 const SizedBox(height: 24),
 
-
                 // 4. Main Active OTP Input Container Card
                 _buildActiveOtpShowcaseCard(isDark, cardBg),
                 const SizedBox(height: 24),
 
                 // 5. Customization Options (Only for Standard mode or global overrides)
                 if (_currentStyle == DemoStyle.standard) ...[
-                  _buildStandardCustomizer(isDark, cardBg, textPrimary, textSecondary),
+                  _buildStandardCustomizer(
+                    isDark,
+                    cardBg,
+                    textPrimary,
+                    textSecondary,
+                  ),
                   const SizedBox(height: 24),
                 ],
 
@@ -391,10 +399,7 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
                 const SizedBox(height: 4),
                 Text(
                   styleInfo.description,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 13, color: textSecondary),
                 ),
               ],
             ),
@@ -434,9 +439,7 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
                   decoration: BoxDecoration(
                     color: isSelected
                         ? info.accentColor
-                        : (isDark
-                              ? const Color(0xFF1E293B)
-                              : Colors.white),
+                        : (isDark ? const Color(0xFF1E293B) : Colors.white),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: isSelected
@@ -451,7 +454,7 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
                               color: info.accentColor.withValues(alpha: 0.35),
                               blurRadius: 12,
                               offset: const Offset(0, 4),
-                            )
+                            ),
                           ]
                         : null,
                   ),
@@ -462,18 +465,23 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
                         size: 16,
                         color: isSelected
                             ? Colors.white
-                            : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+                            : (isDark
+                                  ? const Color(0xFF94A3B8)
+                                  : const Color(0xFF64748B)),
                       ),
                       const SizedBox(width: 8),
                       Text(
                         info.shortName,
                         style: TextStyle(
                           fontSize: 13,
-                          fontWeight:
-                              isSelected ? FontWeight.bold : FontWeight.w600,
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.w600,
                           color: isSelected
                               ? Colors.white
-                              : (isDark ? Colors.white : const Color(0xFF334155)),
+                              : (isDark
+                                    ? Colors.white
+                                    : const Color(0xFF334155)),
                         ),
                       ),
                     ],
@@ -487,190 +495,192 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
     );
   }
 
-
-
   Widget _buildActiveOtpShowcaseCard(bool isDark, Color cardBg) {
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 350),
       child: switch (_currentStyle) {
         DemoStyle.sigil => SigilOtpVerificationView(
-            key: ValueKey('sigil_$_isEffectiveDark'),
-            length: 4,
-            isDark: _isEffectiveDark,
-            controller: _sigilController,
-            focusNode: _sigilFocusNode,
-            isSuccess: _isSuccess,
-            isError: _isError,
-            isVerifying: _isVerifying,
-            onCompleted: (val) => _simulateCompletion(val, '7890'),
-            onResend: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('✨ Resent Sigil OTP Code (Try "7890")'),
-                  backgroundColor: Color(0xFFA855F7),
-                ),
-              );
-            },
-          ),
-        DemoStyle.liquid => LiquidOtpVerificationView(
-            key: ValueKey('liquid_$_isEffectiveDark'),
-            length: 4,
-            isDark: _isEffectiveDark,
-            controller: _liquidController,
-            focusNode: _liquidFocusNode,
-            isSuccess: _isSuccess,
-            isError: _isError,
-            isVerifying: _isVerifying,
-            onCompleted: (val) => _simulateCompletion(val, '1234'),
-            onResend: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('🌊 Resent Liquid OTP Code (Try "1234")'),
-                  backgroundColor: Color(0xFF3B82F6),
-                ),
-              );
-            },
-          ),
-        DemoStyle.lightning => LightningOtpVerificationView(
-            key: ValueKey('lightning_$_isEffectiveDark'),
-            length: 4,
-            isDark: _isEffectiveDark,
-            controller: _lightningController,
-            focusNode: _lightningFocusNode,
-            isSuccess: _isSuccess,
-            isError: _isError,
-            isVerifying: _isVerifying,
-            onCompleted: (val) => _simulateCompletion(val, '4565'),
-            onResend: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('⚡ Resent Lightning OTP Code (Try "4565")'),
-                  backgroundColor: Color(0xFFF59E0B),
-                ),
-              );
-            },
-          ),
-        DemoStyle.motion => MotionOtpVerificationView(
-            key: ValueKey('motion_$_isEffectiveDark'),
-            length: 4,
-            isDark: _isEffectiveDark,
-            controller: _motionController,
-            focusNode: _motionFocusNode,
-            isSuccess: _isSuccess,
-            isError: _isError,
-            isVerifying: _isVerifying,
-            onCompleted: (val) => _simulateCompletion(val, '1234'),
-            onResend: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('🌀 Resent Motion OTP Code (Try "1234")'),
-                  backgroundColor: Color(0xFF6366F1),
-                ),
-              );
-            },
-          ),
-        DemoStyle.nexus => NexusOtpVerificationView(
-            key: ValueKey('nexus_$_isEffectiveDark'),
-            length: 4,
-            isDark: _isEffectiveDark,
-            controller: _nexusController,
-            focusNode: _nexusFocusNode,
-            isSuccess: _isSuccess,
-            isError: _isError,
-            isVerifying: _isVerifying,
-            onCompleted: (val) => _simulateCompletion(val, '4545'),
-            onResend: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('🕸️ Resent Nexus OTP Code (Try "4545")'),
-                  backgroundColor: Color(0xFFFF453A),
-                ),
-              );
-            },
-          ),
-        DemoStyle.blob => BlobOtpVerificationView(
-            key: ValueKey('blob_$_isEffectiveDark'),
-            length: 4,
-            isDark: _isEffectiveDark,
-            controller: _blobController,
-            focusNode: _blobFocusNode,
-            isSuccess: _isSuccess,
-            isError: _isError,
-            isVerifying: _isVerifying,
-            onCompleted: (val) => _simulateCompletion(val, '5454'),
-            onResend: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('🫧 Resent Blob OTP Code (Try "5454")'),
-                  backgroundColor: Color(0xFFFF6A2A),
-                ),
-              );
-            },
-          ),
-        DemoStyle.standard => Container(
-            padding: const EdgeInsets.all(28),
-            decoration: BoxDecoration(
-              color: _isEffectiveDark ? const Color(0xFF1E293B) : Colors.white,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: _isEffectiveDark
-                    ? Colors.white.withValues(alpha: 0.12)
-                    : const Color(0xFFE2E8F0),
+          key: ValueKey('sigil_$_isEffectiveDark'),
+          length: 4,
+          isDark: _isEffectiveDark,
+          controller: _sigilController,
+          focusNode: _sigilFocusNode,
+          isSuccess: _isSuccess,
+          isError: _isError,
+          isVerifying: _isVerifying,
+          onCompleted: (val) => _simulateCompletion(val, '7890'),
+          onResend: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('✨ Resent Sigil OTP Code (Try "7890")'),
+                backgroundColor: Color(0xFFA855F7),
               ),
-            ),
-            child: Column(
-              children: [
-                Text(
-                  'Standard Premium OTP',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: _isEffectiveDark ? Colors.white : const Color(0xFF0F172A),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Fully configurable standard input widget',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: _isEffectiveDark
-                        ? const Color(0xFF94A3B8)
-                        : const Color(0xFF64748B),
-                  ),
-                ),
-                const SizedBox(height: 28),
-                PremiumOtpInput(
-                  length: 6,
-                  controller: _standardController,
-                  focusNode: _standardFocusNode,
-                  isSuccess: _isSuccess,
-                  isError: _isError,
-                  isVerifying: _isVerifying,
-                  onCompleted: (val) => _simulateCompletion(val, '123456'),
-                  obscureText: _obscureText,
-                  obscuringCharacter: _obscuringCharacter,
-                  entryAnimationStyle: _entryAnimationStyle,
-                  successAnimationStyle: _successAnimationStyle,
-                  animateActiveBorder: true,
-                  boxHeight: _boxHeight,
-                  spacing: 10.0,
-                  borderRadius: _borderRadius,
-                  activeBorderColor: const Color(0xFF4F6EF7),
-                  defaultBorderColor: _isEffectiveDark
-                      ? Colors.white.withValues(alpha: 0.2)
-                      : const Color(0xFFCBD5E1),
-                  boxBackgroundColor: _isEffectiveDark
-                      ? const Color(0xFF0F172A)
-                      : const Color(0xFFF8FAFC),
-                  textStyle: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: _isEffectiveDark ? Colors.white : const Color(0xFF0F172A),
-                  ),
-                ),
-              ],
+            );
+          },
+        ),
+        DemoStyle.liquid => LiquidOtpVerificationView(
+          key: ValueKey('liquid_$_isEffectiveDark'),
+          length: 4,
+          isDark: _isEffectiveDark,
+          controller: _liquidController,
+          focusNode: _liquidFocusNode,
+          isSuccess: _isSuccess,
+          isError: _isError,
+          isVerifying: _isVerifying,
+          onCompleted: (val) => _simulateCompletion(val, '1234'),
+          onResend: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('🌊 Resent Liquid OTP Code (Try "1234")'),
+                backgroundColor: Color(0xFF3B82F6),
+              ),
+            );
+          },
+        ),
+        DemoStyle.lightning => LightningOtpVerificationView(
+          key: ValueKey('lightning_$_isEffectiveDark'),
+          length: 4,
+          isDark: _isEffectiveDark,
+          controller: _lightningController,
+          focusNode: _lightningFocusNode,
+          isSuccess: _isSuccess,
+          isError: _isError,
+          isVerifying: _isVerifying,
+          onCompleted: (val) => _simulateCompletion(val, '4565'),
+          onResend: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('⚡ Resent Lightning OTP Code (Try "4565")'),
+                backgroundColor: Color(0xFFF59E0B),
+              ),
+            );
+          },
+        ),
+        DemoStyle.motion => MotionOtpVerificationView(
+          key: ValueKey('motion_$_isEffectiveDark'),
+          length: 4,
+          isDark: _isEffectiveDark,
+          controller: _motionController,
+          focusNode: _motionFocusNode,
+          isSuccess: _isSuccess,
+          isError: _isError,
+          isVerifying: _isVerifying,
+          onCompleted: (val) => _simulateCompletion(val, '1234'),
+          onResend: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('🌀 Resent Motion OTP Code (Try "1234")'),
+                backgroundColor: Color(0xFF6366F1),
+              ),
+            );
+          },
+        ),
+        DemoStyle.nexus => NexusOtpVerificationView(
+          key: ValueKey('nexus_$_isEffectiveDark'),
+          length: 4,
+          isDark: _isEffectiveDark,
+          controller: _nexusController,
+          focusNode: _nexusFocusNode,
+          isSuccess: _isSuccess,
+          isError: _isError,
+          isVerifying: _isVerifying,
+          onCompleted: (val) => _simulateCompletion(val, '4545'),
+          onResend: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('🕸️ Resent Nexus OTP Code (Try "4545")'),
+                backgroundColor: Color(0xFFFF453A),
+              ),
+            );
+          },
+        ),
+        DemoStyle.blob => BlobOtpVerificationView(
+          key: ValueKey('blob_$_isEffectiveDark'),
+          length: 4,
+          isDark: _isEffectiveDark,
+          controller: _blobController,
+          focusNode: _blobFocusNode,
+          isSuccess: _isSuccess,
+          isError: _isError,
+          isVerifying: _isVerifying,
+          onCompleted: (val) => _simulateCompletion(val, '5454'),
+          onResend: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('🫧 Resent Blob OTP Code (Try "5454")'),
+                backgroundColor: Color(0xFFFF6A2A),
+              ),
+            );
+          },
+        ),
+        DemoStyle.standard => Container(
+          padding: const EdgeInsets.all(28),
+          decoration: BoxDecoration(
+            color: _isEffectiveDark ? const Color(0xFF1E293B) : Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: _isEffectiveDark
+                  ? Colors.white.withValues(alpha: 0.12)
+                  : const Color(0xFFE2E8F0),
             ),
           ),
+          child: Column(
+            children: [
+              Text(
+                'Standard Premium OTP',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: _isEffectiveDark
+                      ? Colors.white
+                      : const Color(0xFF0F172A),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Fully configurable standard input widget',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: _isEffectiveDark
+                      ? const Color(0xFF94A3B8)
+                      : const Color(0xFF64748B),
+                ),
+              ),
+              const SizedBox(height: 28),
+              PremiumOtpInput(
+                length: 6,
+                controller: _standardController,
+                focusNode: _standardFocusNode,
+                isSuccess: _isSuccess,
+                isError: _isError,
+                isVerifying: _isVerifying,
+                onCompleted: (val) => _simulateCompletion(val, '123456'),
+                obscureText: _obscureText,
+                obscuringCharacter: _obscuringCharacter,
+                entryAnimationStyle: _entryAnimationStyle,
+                successAnimationStyle: _successAnimationStyle,
+                animateActiveBorder: true,
+                boxHeight: _boxHeight,
+                spacing: 10.0,
+                borderRadius: _borderRadius,
+                activeBorderColor: const Color(0xFF4F6EF7),
+                defaultBorderColor: _isEffectiveDark
+                    ? Colors.white.withValues(alpha: 0.2)
+                    : const Color(0xFFCBD5E1),
+                boxBackgroundColor: _isEffectiveDark
+                    ? const Color(0xFF0F172A)
+                    : const Color(0xFFF8FAFC),
+                textStyle: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: _isEffectiveDark
+                      ? Colors.white
+                      : const Color(0xFF0F172A),
+                ),
+              ),
+            ],
+          ),
+        ),
       },
     );
   }
@@ -697,7 +707,11 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.tune_rounded, size: 20, color: Color(0xFF4F6EF7)),
+              const Icon(
+                Icons.tune_rounded,
+                size: 20,
+                color: Color(0xFF4F6EF7),
+              ),
               const SizedBox(width: 10),
               Text(
                 'Customize Standard Properties',
@@ -715,7 +729,10 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
           Text(
             'Digit Entry Animation:',
             style: TextStyle(
-                fontSize: 13, fontWeight: FontWeight.w600, color: textSecondary),
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: textSecondary,
+            ),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -736,7 +753,10 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
           Text(
             'Success Animation Style:',
             style: TextStyle(
-                fontSize: 13, fontWeight: FontWeight.w600, color: textSecondary),
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: textSecondary,
+            ),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -759,7 +779,10 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
               Text(
                 'Box Height (${_boxHeight.toInt()}px):',
                 style: TextStyle(
-                    fontSize: 13, fontWeight: FontWeight.w600, color: textSecondary),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: textSecondary,
+                ),
               ),
               Expanded(
                 child: Slider(
@@ -778,7 +801,10 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
               Text(
                 'Border Radius (${_borderRadius.toInt()}px):',
                 style: TextStyle(
-                    fontSize: 13, fontWeight: FontWeight.w600, color: textSecondary),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: textSecondary,
+                ),
               ),
               Expanded(
                 child: Slider(
@@ -799,7 +825,10 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
               Text(
                 'Obscure Text (PIN Mode):',
                 style: TextStyle(
-                    fontSize: 13, fontWeight: FontWeight.w600, color: textSecondary),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: textSecondary,
+                ),
               ),
               Switch(
                 value: _obscureText,
@@ -826,71 +855,79 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
       ),
     );
   }
+
   _StyleMeta _getStyleInfo(DemoStyle style) {
     return switch (style) {
       DemoStyle.nexus => _StyleMeta(
-          name: 'Nexus Lattice Mesh',
-          shortName: 'Nexus',
-          tag: 'NEURAL',
-          description: 'Neural lattice network with interconnected node physics and orbital electron arcs.',
-          correctCode: '4545',
-          icon: Icons.hub_outlined,
-          accentColor: const Color(0xFFFF453A),
-        ),
+        name: 'Nexus Lattice Mesh',
+        shortName: 'Nexus',
+        tag: 'NEURAL',
+        description:
+            'Neural lattice network with interconnected node physics and orbital electron arcs.',
+        correctCode: '4545',
+        icon: Icons.hub_outlined,
+        accentColor: const Color(0xFFFF453A),
+      ),
       DemoStyle.sigil => _StyleMeta(
-          name: 'Sigil Arc Flow',
-          shortName: 'Sigil',
-          tag: 'COSMIC',
-          description: 'Dark-glowing cosmic slots with interactive autofill toast and smooth arc animations.',
-          correctCode: '7890',
-          icon: Icons.auto_awesome,
-          accentColor: const Color(0xFFA855F7),
-        ),
+        name: 'Sigil Arc Flow',
+        shortName: 'Sigil',
+        tag: 'COSMIC',
+        description:
+            'Dark-glowing cosmic slots with interactive autofill toast and smooth arc animations.',
+        correctCode: '7890',
+        icon: Icons.auto_awesome,
+        accentColor: const Color(0xFFA855F7),
+      ),
       DemoStyle.liquid => _StyleMeta(
-          name: 'Liquid Motion',
-          shortName: 'Liquid',
-          tag: 'AQUATIC',
-          description: 'Glass containers filled with dynamic wavy liquid, floating bubbles & splash level transitions.',
-          correctCode: '1234',
-          icon: Icons.water_drop_outlined,
-          accentColor: const Color(0xFF3B82F6),
-        ),
+        name: 'Liquid Motion',
+        shortName: 'Liquid',
+        tag: 'AQUATIC',
+        description:
+            'Glass containers filled with dynamic wavy liquid, floating bubbles & splash level transitions.',
+        correctCode: '1234',
+        icon: Icons.water_drop_outlined,
+        accentColor: const Color(0xFF3B82F6),
+      ),
       DemoStyle.lightning => _StyleMeta(
-          name: 'Lightning Discharge',
-          shortName: 'Lightning',
-          tag: 'ELECTRIC',
-          description: 'Electric discharge sparks running around outline paths with energy flare feedback.',
-          correctCode: '4565',
-          icon: Icons.bolt_rounded,
-          accentColor: const Color(0xFFF59E0B),
-        ),
+        name: 'Lightning Discharge',
+        shortName: 'Lightning',
+        tag: 'ELECTRIC',
+        description:
+            'Electric discharge sparks running around outline paths with energy flare feedback.',
+        correctCode: '4565',
+        icon: Icons.bolt_rounded,
+        accentColor: const Color(0xFFF59E0B),
+      ),
       DemoStyle.motion => _StyleMeta(
-          name: 'Motion Elastic',
-          shortName: 'Motion',
-          tag: 'PHYSICS',
-          description: 'Fluid spring physics with elastic pop-in and celebration checkmark transitions.',
-          correctCode: '1234',
-          icon: Icons.motion_photos_on_rounded,
-          accentColor: const Color(0xFF6366F1),
-        ),
+        name: 'Motion Elastic',
+        shortName: 'Motion',
+        tag: 'PHYSICS',
+        description:
+            'Fluid spring physics with elastic pop-in and celebration checkmark transitions.',
+        correctCode: '1234',
+        icon: Icons.motion_photos_on_rounded,
+        accentColor: const Color(0xFF6366F1),
+      ),
       DemoStyle.blob => _StyleMeta(
-          name: 'Blob Chomp',
-          shortName: 'Blob',
-          tag: 'ARCADE',
-          description: 'A chomping blob hatches from the first slot, eats its way across the code, then morphs into the verified badge.',
-          correctCode: '5454',
-          icon: Icons.bubble_chart_rounded,
-          accentColor: const Color(0xFFFF6A2A),
-        ),
+        name: 'Blob Chomp',
+        shortName: 'Blob',
+        tag: 'ARCADE',
+        description:
+            'A chomping blob hatches from the first slot, eats its way across the code, then morphs into the verified badge.',
+        correctCode: '5454',
+        icon: Icons.bubble_chart_rounded,
+        accentColor: const Color(0xFFFF6A2A),
+      ),
       DemoStyle.standard => _StyleMeta(
-          name: 'Standard Premium',
-          shortName: 'Standard',
-          tag: 'CLASSIC',
-          description: 'Highly customizable digit boxes with scaling entry animations, PIN masking & loaders.',
-          correctCode: '123456',
-          icon: Icons.pin_outlined,
-          accentColor: const Color(0xFF4F6EF7),
-        ),
+        name: 'Standard Premium',
+        shortName: 'Standard',
+        tag: 'CLASSIC',
+        description:
+            'Highly customizable digit boxes with scaling entry animations, PIN masking & loaders.',
+        correctCode: '123456',
+        icon: Icons.pin_outlined,
+        accentColor: const Color(0xFF4F6EF7),
+      ),
     };
   }
 }
