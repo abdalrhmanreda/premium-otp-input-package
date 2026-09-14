@@ -1,3 +1,7 @@
+## 0.5.2
+
+* **Native Digit Input**: The hidden OTP field now accepts digits from Arabic-Indic (`٠-٩`), Extended Arabic-Indic (`۰-۹`), Devanagari, Bengali and fullwidth keyboards and converts them to `0-9`. Before, `FilteringTextInputFormatter.digitsOnly` dropped them, so the slots stayed empty. The converter is exported as `OtpDigitsFormatter`.
+
 ## 0.5.1
 
 * **App Lifecycle Resilience**: Added `OtpFocusKeeper` to ensure OTP input state and platform text-input connection survive background round trips (e.g. switching to SMS app to copy code or Android autofill clearing).

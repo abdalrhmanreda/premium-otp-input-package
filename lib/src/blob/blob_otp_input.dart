@@ -2,8 +2,8 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import '../common/otp_digits_formatter.dart';
 import '../common/otp_focus_keeper.dart';
 import 'blob_otp_box.dart';
 import 'blob_painter.dart';
@@ -462,7 +462,7 @@ class _BlobOtpInputState extends State<BlobOtpInput>
                 focusNode: _focusNode,
                 keyboardType: TextInputType.number,
                 maxLength: widget.length,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: const [OtpDigitsFormatter()],
                 showCursor: false,
                 enableInteractiveSelection: false,
                 autofillHints: const [AutofillHints.oneTimeCode],

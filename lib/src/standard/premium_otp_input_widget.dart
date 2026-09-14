@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../common/animated_checkmark.dart';
 import '../common/border_loading_painter.dart';
+import '../common/otp_digits_formatter.dart';
 import '../common/otp_focus_keeper.dart';
 import '../theme/otp_theme.dart';
 
@@ -333,7 +333,7 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
                   focusNode: _focusNode,
                   keyboardType: TextInputType.number,
                   maxLength: widget.length,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  inputFormatters: const [OtpDigitsFormatter()],
                   showCursor: false,
                   enableInteractiveSelection: false,
                   decoration: const InputDecoration(

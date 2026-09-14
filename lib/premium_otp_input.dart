@@ -5,6 +5,7 @@ library;
 export 'src/theme/otp_theme.dart';
 export 'src/common/animated_checkmark.dart';
 export 'src/common/border_loading_painter.dart';
+export 'src/common/otp_digits_formatter.dart';
 
 export 'src/standard/premium_otp_input_widget.dart';
 

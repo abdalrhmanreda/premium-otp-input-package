@@ -1,5 +1,10 @@
 screenshots
-example/build
-example/.dart_tool
-.idea
-.vscode
+build/
+.dart_tool/
+.DS_Store
+.claude/
+.idea/
+.vscode/
+*.iml
+example/build/
+example/.dart_tool/

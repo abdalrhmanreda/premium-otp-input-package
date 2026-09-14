@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import '../common/otp_digits_formatter.dart';
 import '../common/otp_focus_keeper.dart';
 import 'nexus_glow_painter.dart';
 import 'nexus_otp_box.dart';
@@ -333,7 +333,7 @@ class _NexusOtpInputState extends State<NexusOtpInput>
                 focusNode: _focusNode,
                 keyboardType: TextInputType.number,
                 maxLength: widget.length,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: const [OtpDigitsFormatter()],
                 showCursor: false,
                 enableInteractiveSelection: false,
                 autofillHints: const [AutofillHints.oneTimeCode],

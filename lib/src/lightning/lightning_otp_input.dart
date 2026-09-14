@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import '../common/otp_digits_formatter.dart';
 import '../common/otp_focus_keeper.dart';
 import 'lightning_glow_painter.dart';
 import 'lightning_otp_box.dart';
@@ -245,7 +245,7 @@ class _LightningOtpInputState extends State<LightningOtpInput>
                 focusNode: _focusNode,
                 keyboardType: TextInputType.number,
                 maxLength: widget.length,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: const [OtpDigitsFormatter()],
                 showCursor: false,
                 enableInteractiveSelection: false,
                 decoration: const InputDecoration(
