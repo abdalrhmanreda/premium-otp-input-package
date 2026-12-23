@@ -15,7 +15,6 @@ A highly customizable, beautiful, and interactive OTP (One-Time Password) / PIN 
 ## Preview
 
 ### Slingshot (`SlingshotOtpVerificationView`)
-_Coming in the next release._
 
 **`SlingshotStyle.key`**
 
@@ -122,7 +121,7 @@ Add the package dependency to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  premium_otp_input: ^0.3.0
+  premium_otp_input: ^0.6.0
 ```
 
 ---

@@ -1,4 +1,4 @@
-## Unreleased
+## 0.6.0
 
 * **New Feature**: Added `SlingshotOtpVerificationView` and `SlingshotOtpInput`, where every digit pulls an elastic further back and a complete code fires it. `SlingshotStyle.key` cuts a notch per digit into a key and shoots it into a padlock; `SlingshotStyle.avatar` shoots an avatar through a portal onto a profile card.
 * **Late verdicts**: `SlingshotOtpInput.onVerdict` fires when the payload lands, so surrounding copy can change with the animation rather than with the flag.
