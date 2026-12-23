@@ -14,6 +14,21 @@ A highly customizable, beautiful, and interactive OTP (One-Time Password) / PIN 
 
 ## Preview
 
+### Slingshot (`SlingshotOtpVerificationView`)
+_Coming in the next release._
+
+**`SlingshotStyle.key`**
+
+| Cutting the Key | Firing | Wrong Key | Unlocked |
+| :---: | :---: | :---: | :---: |
+| ![Slingshot Key Cutting](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/slingshot_key_1_input.png) | ![Slingshot Key Firing](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/slingshot_key_2_launch.png) | ![Slingshot Key Wrong](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/slingshot_key_3_rejected.png) | ![Slingshot Key Unlocked](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/slingshot_key_4_verified.png) |
+
+**`SlingshotStyle.avatar`**
+
+| Opening the Portal | Firing | Not a Match | Verified |
+| :---: | :---: | :---: | :---: |
+| ![Slingshot Avatar Opening](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/slingshot_avatar_1_input.png) | ![Slingshot Avatar Firing](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/slingshot_avatar_2_launch.png) | ![Slingshot Avatar Rejected](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/slingshot_avatar_3_rejected.png) | ![Slingshot Avatar Verified](https://raw.githubusercontent.com/abdalrhmanreda/premium-otp-input-package/main/screenshots/slingshot_avatar_4_verified.png) |
+
 ### Blob Mascot Arcade (`BlobOtpVerificationView`)
 | Focused State | Blob Hatching | Chomping Code | Travelling & Eating | Verified Celebration |
 | :---: | :---: | :---: | :---: | :---: |
