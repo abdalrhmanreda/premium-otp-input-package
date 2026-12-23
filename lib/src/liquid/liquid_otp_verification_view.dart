@@ -32,6 +32,12 @@ class LiquidOtpVerificationView extends StatefulWidget {
   /// Optional focus node to manage keyboard focus.
   final FocusNode? focusNode;
 
+  /// Whether digits wiped while the app was in the background are put back.
+  ///
+  /// Android autofill can empty the field during a trip to the messaging app.
+  /// Set this to false if your app clears the code itself when backgrounded.
+  final bool restoreOnResume;
+
   /// The height of each individual OTP box.
   final double boxHeight;
 
@@ -154,6 +160,7 @@ class LiquidOtpVerificationView extends StatefulWidget {
     this.isVerifying = false,
     this.controller,
     this.focusNode,
+    this.restoreOnResume = true,
     this.boxHeight = 64.0,
     this.spacing = 12.0,
     this.borderRadius = 16.0,
@@ -460,6 +467,7 @@ class _LiquidOtpVerificationViewState extends State<LiquidOtpVerificationView>
               isVerifying: widget.isVerifying,
               controller: widget.controller,
               focusNode: widget.focusNode,
+              restoreOnResume: widget.restoreOnResume,
               boxHeight: widget.boxHeight,
               spacing: widget.spacing,
               borderRadius: widget.borderRadius,

@@ -39,6 +39,12 @@ class SigilOtpInput extends StatefulWidget {
   /// Optional external focus node.
   final FocusNode? focusNode;
 
+  /// Whether digits wiped while the app was in the background are put back.
+  ///
+  /// Android autofill can empty the field during a trip to the messaging app.
+  /// Set this to false if your app clears the code itself when backgrounded.
+  final bool restoreOnResume;
+
   /// Height of a single slot.
   final double boxHeight;
 
@@ -99,6 +105,7 @@ class SigilOtpInput extends StatefulWidget {
     this.onCompleted,
     this.controller,
     this.focusNode,
+    this.restoreOnResume = true,
     this.boxHeight = 76.0,
     this.spacing = 14.0,
     this.borderRadius = 20.0,
@@ -153,7 +160,11 @@ class _SigilOtpInputState extends State<SigilOtpInput>
 
     _focusNode.addListener(_onFocusChange);
     _controller.addListener(_onTextChange);
-    _focusKeeper = OtpFocusKeeper(focusNode: _focusNode, controller: _controller)
+    _focusKeeper = OtpFocusKeeper(
+      focusNode: _focusNode,
+      controller: _controller,
+      restoreOnResume: () => widget.restoreOnResume,
+    )
       ..attach();
 
     _electron = AnimationController(
@@ -240,7 +251,7 @@ class _SigilOtpInputState extends State<SigilOtpInput>
     if (value != _lastValue) {
       _lastValue = value;
       widget.onChanged?.call(value);
-      if (value.length == widget.length) {
+      if (value.length == widget.length && !_isLocked) {
         widget.onCompleted?.call(value);
         _focusNode.unfocus();
       }
@@ -263,6 +274,11 @@ class _SigilOtpInputState extends State<SigilOtpInput>
   Color get _activeRing =>
       widget.isError ? widget.errorColor : widget.ringColor;
 
+  /// A code is being checked or has been accepted. Another one must not get in
+  /// before the caller is done with it.
+  bool get _isLocked =>
+      widget.showLoadingAnimation || widget.showSuccessAnimation;
+
   @override
   Widget build(BuildContext context) {
     final currentText = _controller.text;
@@ -271,7 +287,9 @@ class _SigilOtpInputState extends State<SigilOtpInput>
 
     return GestureDetector(
       onTap: () {
-        if (!_isCelebrating) _focusKeeper.openKeyboard();
+        if (!_isLocked && !_isCelebrating) {
+          _focusKeeper.openKeyboard();
+        }
       },
       behavior: HitTestBehavior.opaque,
       child: Stack(
@@ -291,6 +309,10 @@ class _SigilOtpInputState extends State<SigilOtpInput>
                 inputFormatters: const [OtpDigitsFormatter()],
                 showCursor: false,
                 enableInteractiveSelection: false,
+                readOnly: _isLocked,
+                enableSuggestions: false,
+                autocorrect: false,
+                enableIMEPersonalizedLearning: false,
                 autofillHints: const [AutofillHints.oneTimeCode],
                 decoration: const InputDecoration(
                   counterText: '',

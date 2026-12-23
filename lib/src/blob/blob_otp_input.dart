@@ -48,6 +48,12 @@ class BlobOtpInput extends StatefulWidget {
   /// Optional external focus node.
   final FocusNode? focusNode;
 
+  /// Whether digits wiped while the app was in the background are put back.
+  ///
+  /// Android autofill can empty the field during a trip to the messaging app.
+  /// Set this to false if your app clears the code itself when backgrounded.
+  final bool restoreOnResume;
+
   /// Height of a single slot.
   final double boxHeight;
 
@@ -98,6 +104,7 @@ class BlobOtpInput extends StatefulWidget {
     this.onCompleted,
     this.controller,
     this.focusNode,
+    this.restoreOnResume = true,
     this.boxHeight = 60.0,
     this.spacing = 12.0,
     this.borderRadius = 14.0,
@@ -166,7 +173,11 @@ class _BlobOtpInputState extends State<BlobOtpInput>
 
     _focusNode.addListener(_onFocusChange);
     _controller.addListener(_onTextChange);
-    _focusKeeper = OtpFocusKeeper(focusNode: _focusNode, controller: _controller)
+    _focusKeeper = OtpFocusKeeper(
+      focusNode: _focusNode,
+      controller: _controller,
+      restoreOnResume: () => widget.restoreOnResume,
+    )
       ..attach();
 
     _spawn = AnimationController(
@@ -282,7 +293,7 @@ class _BlobOtpInputState extends State<BlobOtpInput>
     if (value != _lastValue) {
       _lastValue = value;
       widget.onChanged?.call(value);
-      if (value.length == widget.length) {
+      if (value.length == widget.length && !_isLocked) {
         widget.onCompleted?.call(value);
         _focusNode.unfocus();
       }
@@ -437,6 +448,11 @@ class _BlobOtpInputState extends State<BlobOtpInput>
 
   // ── build ──────────────────────────────────────────────────────────────────
 
+  /// A code is being checked or has been accepted. Another one must not get in
+  /// before the caller is done with it.
+  bool get _isLocked =>
+      widget.showLoadingAnimation || widget.showSuccessAnimation;
+
   @override
   Widget build(BuildContext context) {
     final text = _controller.text;
@@ -446,7 +462,9 @@ class _BlobOtpInputState extends State<BlobOtpInput>
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
-        if (!_started) _focusKeeper.openKeyboard();
+        if (!_isLocked && !_started) {
+          _focusKeeper.openKeyboard();
+        }
       },
       child: Stack(
         alignment: Alignment.center,
@@ -465,6 +483,10 @@ class _BlobOtpInputState extends State<BlobOtpInput>
                 inputFormatters: const [OtpDigitsFormatter()],
                 showCursor: false,
                 enableInteractiveSelection: false,
+                readOnly: _isLocked,
+                enableSuggestions: false,
+                autocorrect: false,
+                enableIMEPersonalizedLearning: false,
                 autofillHints: const [AutofillHints.oneTimeCode],
                 decoration: const InputDecoration(
                   counterText: '',

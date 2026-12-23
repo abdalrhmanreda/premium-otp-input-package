@@ -40,6 +40,12 @@ class BlobOtpVerificationView extends StatefulWidget {
   /// Optional external focus node.
   final FocusNode? focusNode;
 
+  /// Whether digits wiped while the app was in the background are put back.
+  ///
+  /// Android autofill can empty the field during a trip to the messaging app.
+  /// Set this to false if your app clears the code itself when backgrounded.
+  final bool restoreOnResume;
+
   /// Height of a single slot.
   final double boxHeight;
 
@@ -188,6 +194,7 @@ class BlobOtpVerificationView extends StatefulWidget {
     this.isVerifying = false,
     this.controller,
     this.focusNode,
+    this.restoreOnResume = true,
     this.boxHeight = 76.0,
     this.spacing = 14.0,
     this.borderRadius = 20.0,
@@ -429,6 +436,7 @@ class _BlobOtpVerificationViewState extends State<BlobOtpVerificationView> {
             onChanged: widget.onChanged,
             controller: _controller,
             focusNode: widget.focusNode,
+            restoreOnResume: widget.restoreOnResume,
             boxHeight: widget.boxHeight,
             spacing: widget.spacing,
             borderRadius: widget.borderRadius,

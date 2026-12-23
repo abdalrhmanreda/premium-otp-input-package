@@ -20,6 +20,12 @@ class MotionOtpVerificationView extends StatefulWidget {
   final bool isVerifying;
   final TextEditingController? controller;
   final FocusNode? focusNode;
+
+  /// Whether digits wiped while the app was in the background are put back.
+  ///
+  /// Android autofill can empty the field during a trip to the messaging app.
+  /// Set this to false if your app clears the code itself when backgrounded.
+  final bool restoreOnResume;
   final double boxHeight;
   final double spacing;
   final double borderRadius;
@@ -99,6 +105,7 @@ class MotionOtpVerificationView extends StatefulWidget {
     this.isVerifying = false,
     this.controller,
     this.focusNode,
+    this.restoreOnResume = true,
     this.boxHeight = 64.0,
     this.spacing = 12.0,
     this.borderRadius = 16.0,
@@ -269,6 +276,7 @@ class _MotionOtpVerificationViewState extends State<MotionOtpVerificationView> {
             onChanged: widget.onChanged,
             controller: widget.controller,
             focusNode: widget.focusNode,
+            restoreOnResume: widget.restoreOnResume,
             boxHeight: widget.boxHeight,
             spacing: widget.spacing,
             borderRadius: widget.borderRadius,

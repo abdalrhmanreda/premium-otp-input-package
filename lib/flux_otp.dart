@@ -38,3 +38,10 @@ export 'src/blob/blob_otp_input.dart';
 export 'src/blob/blob_otp_box.dart';
 export 'src/blob/blob_otp_verification_view.dart';
 export 'src/blob/blob_painter.dart';
+
+export 'src/slingshot/slingshot_otp_input.dart';
+export 'src/slingshot/slingshot_otp_box.dart';
+export 'src/slingshot/slingshot_otp_verification_view.dart';
+export 'src/slingshot/slingshot_painters.dart';
+export 'src/slingshot/slingshot_key_painters.dart';
+export 'src/slingshot/slingshot_profile_card.dart';

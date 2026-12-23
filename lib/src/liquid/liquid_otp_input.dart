@@ -33,6 +33,12 @@ class LiquidOtpInput extends StatefulWidget {
   /// Optional focus node to manage keyboard focus.
   final FocusNode? focusNode;
 
+  /// Whether digits wiped while the app was in the background are put back.
+  ///
+  /// Android autofill can empty the field during a trip to the messaging app.
+  /// Set this to false if your app clears the code itself when backgrounded.
+  final bool restoreOnResume;
+
   /// The height of each individual digit box.
   final double boxHeight;
 
@@ -74,6 +80,7 @@ class LiquidOtpInput extends StatefulWidget {
     this.isVerifying = false,
     this.controller,
     this.focusNode,
+    this.restoreOnResume = true,
     this.boxHeight = 64.0,
     this.spacing = 12.0,
     this.borderRadius = 16.0,
@@ -109,7 +116,11 @@ class _LiquidOtpInputState extends State<LiquidOtpInput>
 
     _focusNode.addListener(_onFocusChange);
     _controller.addListener(_onTextChange);
-    _focusKeeper = OtpFocusKeeper(focusNode: _focusNode, controller: _controller)
+    _focusKeeper = OtpFocusKeeper(
+      focusNode: _focusNode,
+      controller: _controller,
+      restoreOnResume: () => widget.restoreOnResume,
+    )
       ..attach();
 
     _successColorController = AnimationController(
@@ -183,6 +194,11 @@ class _LiquidOtpInputState extends State<LiquidOtpInput>
     setState(() {});
   }
 
+  /// A code is being checked or has been accepted. Another one must not get in
+  /// before the caller is done with it.
+  bool get _isLocked =>
+      widget.isVerifying || widget.isSuccess;
+
   @override
   Widget build(BuildContext context) {
     final currentText = _controller.text;
@@ -191,7 +207,9 @@ class _LiquidOtpInputState extends State<LiquidOtpInput>
 
     return GestureDetector(
       onTap: () {
-        if (!widget.isSuccess) _focusKeeper.openKeyboard();
+        if (!_isLocked) {
+          _focusKeeper.openKeyboard();
+        }
       },
       behavior: HitTestBehavior.opaque,
       child: Stack(
@@ -211,6 +229,10 @@ class _LiquidOtpInputState extends State<LiquidOtpInput>
                   inputFormatters: const [OtpDigitsFormatter()],
                   showCursor: false,
                   enableInteractiveSelection: false,
+                  readOnly: _isLocked,
+                  enableSuggestions: false,
+                  autocorrect: false,
+                  enableIMEPersonalizedLearning: false,
                   decoration: const InputDecoration(
                     counterText: '',
                     border: InputBorder.none,
@@ -219,7 +241,7 @@ class _LiquidOtpInputState extends State<LiquidOtpInput>
                   ),
                   onChanged: (val) {
                     widget.onChanged?.call(val);
-                    if (val.length == widget.length) {
+                    if (val.length == widget.length && !_isLocked) {
                       widget.onCompleted?.call(val);
                     }
                   },

@@ -44,6 +44,12 @@ class SigilOtpVerificationView extends StatefulWidget {
   /// Optional external focus node.
   final FocusNode? focusNode;
 
+  /// Whether digits wiped while the app was in the background are put back.
+  ///
+  /// Android autofill can empty the field during a trip to the messaging app.
+  /// Set this to false if your app clears the code itself when backgrounded.
+  final bool restoreOnResume;
+
   /// Height of a single slot.
   final double boxHeight;
 
@@ -189,6 +195,7 @@ class SigilOtpVerificationView extends StatefulWidget {
     this.isVerifying = false,
     this.controller,
     this.focusNode,
+    this.restoreOnResume = true,
     this.boxHeight = 76.0,
     this.spacing = 14.0,
     this.borderRadius = 20.0,
@@ -324,7 +331,7 @@ class _SigilOtpVerificationViewState extends State<SigilOtpVerificationView> {
 
   Future<void> _fill() async {
     final code = widget.autofillCode;
-    if (code == null || _isFilling) return;
+    if (code == null || _isFilling || widget.isVerifying) return;
 
     _isFilling = true;
     _hideToast();
@@ -464,6 +471,7 @@ class _SigilOtpVerificationViewState extends State<SigilOtpVerificationView> {
             onChanged: widget.onChanged,
             controller: _controller,
             focusNode: widget.focusNode,
+            restoreOnResume: widget.restoreOnResume,
             boxHeight: widget.boxHeight,
             spacing: widget.spacing,
             borderRadius: widget.borderRadius,

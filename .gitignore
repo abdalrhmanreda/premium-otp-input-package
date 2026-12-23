@@ -29,3 +29,14 @@ migrate_working_dir/
 .flutter-plugins-dependencies
 /build/
 /coverage/
+
+# Secrets and signing files
+.env*
+!.env.example
+key.properties
+*.jks
+*.keystore
+*.p8
+*.p12
+*service-account*.json
+*service_account*.json

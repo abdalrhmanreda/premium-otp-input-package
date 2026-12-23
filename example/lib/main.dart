@@ -48,7 +48,17 @@ class _MyAppState extends State<MyApp> {
   }
 }
 
-enum DemoStyle { blob, nexus, sigil, liquid, lightning, motion, standard }
+enum DemoStyle {
+  slingshotKey,
+  slingshotAvatar,
+  blob,
+  nexus,
+  sigil,
+  liquid,
+  lightning,
+  motion,
+  standard,
+}
 
 class OtpDemoScreen extends StatefulWidget {
   final bool isGlobalDark;
@@ -83,6 +93,15 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
 
   final TextEditingController _blobController = TextEditingController();
   final FocusNode _blobFocusNode = FocusNode();
+
+  // One pair per style: both views are mounted while the switcher cross-fades,
+  // and a focus node shared between them loses its keyboard connection.
+  final TextEditingController _slingshotKeyController = TextEditingController();
+  final FocusNode _slingshotKeyFocusNode = FocusNode();
+
+  final TextEditingController _slingshotAvatarController =
+      TextEditingController();
+  final FocusNode _slingshotAvatarFocusNode = FocusNode();
 
   final TextEditingController _standardController = TextEditingController();
   final FocusNode _standardFocusNode = FocusNode();
@@ -122,6 +141,10 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
     _nexusFocusNode.dispose();
     _blobController.dispose();
     _blobFocusNode.dispose();
+    _slingshotKeyController.dispose();
+    _slingshotKeyFocusNode.dispose();
+    _slingshotAvatarController.dispose();
+    _slingshotAvatarFocusNode.dispose();
     _standardController.dispose();
     _standardFocusNode.dispose();
     super.dispose();
@@ -138,6 +161,8 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
       _motionController.clear();
       _nexusController.clear();
       _blobController.clear();
+      _slingshotKeyController.clear();
+      _slingshotAvatarController.clear();
       _standardController.clear();
     });
     _focusActiveNode();
@@ -157,6 +182,10 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
         _nexusFocusNode.requestFocus();
       case DemoStyle.blob:
         _blobFocusNode.requestFocus();
+      case DemoStyle.slingshotKey:
+        _slingshotKeyFocusNode.requestFocus();
+      case DemoStyle.slingshotAvatar:
+        _slingshotAvatarFocusNode.requestFocus();
       case DemoStyle.standard:
         _standardFocusNode.requestFocus();
     }
@@ -613,6 +642,11 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
             );
           },
         ),
+        DemoStyle.slingshotKey => _buildSlingshot(SlingshotStyle.key, '274853'),
+        DemoStyle.slingshotAvatar => _buildSlingshot(
+          SlingshotStyle.avatar,
+          '482916',
+        ),
         DemoStyle.standard => Container(
           padding: const EdgeInsets.all(28),
           decoration: BoxDecoration(
@@ -681,6 +715,36 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
             ],
           ),
         ),
+      },
+    );
+  }
+
+  Widget _buildSlingshot(SlingshotStyle style, String code) {
+    final isKey = style == SlingshotStyle.key;
+    return SlingshotOtpVerificationView(
+      key: ValueKey('slingshot_${style.name}_$_isEffectiveDark'),
+      style: style,
+      isDark: _isEffectiveDark,
+      controller: isKey ? _slingshotKeyController : _slingshotAvatarController,
+      focusNode: isKey ? _slingshotKeyFocusNode : _slingshotAvatarFocusNode,
+      destination: '+1 555 ••• 0142',
+      profile: const SlingshotProfile(
+        name: 'Sam Rivers',
+        handle: '@samrivers',
+        stats: [('128', 'posts'), ('24.6K', 'followers')],
+        bio: 'Product designer building calm, quiet interfaces.',
+      ),
+      isSuccess: _isSuccess,
+      isError: _isError,
+      isVerifying: _isVerifying,
+      onCompleted: (val) => _simulateCompletion(val, code),
+      onResend: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('🎯 Resent Slingshot OTP Code (Try "$code")'),
+            backgroundColor: const Color(0xFF6B5BEB),
+          ),
+        );
       },
     );
   }
@@ -917,6 +981,26 @@ class _OtpDemoScreenState extends State<OtpDemoScreen> {
         correctCode: '5454',
         icon: Icons.bubble_chart_rounded,
         accentColor: const Color(0xFFFF6A2A),
+      ),
+      DemoStyle.slingshotKey => _StyleMeta(
+        name: 'Slingshot Key',
+        shortName: 'Key',
+        tag: 'MECHANICAL',
+        description:
+            'Every digit cuts a notch into a key and pulls the sling; a full code fires it into the padlock.',
+        correctCode: '274853',
+        icon: Icons.key_rounded,
+        accentColor: const Color(0xFF6B5BEB),
+      ),
+      DemoStyle.slingshotAvatar => _StyleMeta(
+        name: 'Slingshot Avatar',
+        shortName: 'Avatar',
+        tag: 'PORTAL',
+        description:
+            'Every digit opens a portal wider; a full code fires the avatar through it onto a profile card.',
+        correctCode: '482916',
+        icon: Icons.person_pin_circle_rounded,
+        accentColor: const Color(0xFF6B5BEB),
       ),
       DemoStyle.standard => _StyleMeta(
         name: 'Standard Premium',

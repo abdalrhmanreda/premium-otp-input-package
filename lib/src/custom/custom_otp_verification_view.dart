@@ -35,6 +35,12 @@ class CustomOtpVerificationView extends StatefulWidget {
   /// Focus node for keyboard focus.
   final FocusNode? focusNode;
 
+  /// Whether digits wiped while the app was in the background are put back.
+  ///
+  /// Android autofill can empty the field during a trip to the messaging app.
+  /// Set this to false if your app clears the code itself when backgrounded.
+  final bool restoreOnResume;
+
   /// Custom header widget or builder.
   final Widget? header;
 
@@ -85,6 +91,7 @@ class CustomOtpVerificationView extends StatefulWidget {
     this.isVerifying = false,
     this.controller,
     this.focusNode,
+    this.restoreOnResume = true,
     this.header,
     this.headerBuilder,
     this.otpInput,
@@ -156,6 +163,7 @@ class _CustomOtpVerificationViewState
         isVerifying: widget.isVerifying,
         controller: widget.controller,
         focusNode: widget.focusNode,
+        restoreOnResume: widget.restoreOnResume,
       );
     }
 

@@ -1,3 +1,12 @@
+## Unreleased
+
+* **New Feature**: Added `SlingshotOtpVerificationView` and `SlingshotOtpInput`, where every digit pulls an elastic further back and a complete code fires it. `SlingshotStyle.key` cuts a notch per digit into a key and shoots it into a padlock; `SlingshotStyle.avatar` shoots an avatar through a portal onto a profile card.
+* **Late verdicts**: `SlingshotOtpInput.onVerdict` fires when the payload lands, so surrounding copy can change with the animation rather than with the flag.
+* **Security**: `obscureText` on `PremiumOtpInput` now asks the platform for a secure text field instead of only masking the drawn digits. Every style turns off keyboard suggestions, autocorrect and personalized learning.
+* **Security**: Added `restoreOnResume` to every input and view. `PremiumOtpInput` no longer restores a wiped value by default when `obscureText` is on.
+* **Behavior change**: While a code is being verified or has been accepted, the field is read-only, the keyboard closes, and `onCompleted` is not called again.
+* **Fix**: `PremiumOtpInput` stops listening to an external controller once disposed; changing it afterwards used to throw.
+
 ## 0.5.2
 
 * **Native Digit Input**: The hidden OTP field now accepts digits from Arabic-Indic (`٠-٩`), Extended Arabic-Indic (`۰-۹`), Devanagari, Bengali and fullwidth keyboards and converts them to `0-9`. Before, `FilteringTextInputFormatter.digitsOnly` dropped them, so the slots stayed empty. The converter is exported as `OtpDigitsFormatter`.

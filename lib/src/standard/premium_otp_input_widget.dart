@@ -65,6 +65,14 @@ class PremiumOtpInput extends StatefulWidget {
   /// Optional focus node to manage keyboard focus.
   final FocusNode? focusNode;
 
+  /// Whether digits wiped while the app was in the background are put back.
+  ///
+  /// Android autofill can empty the field during a trip to the messaging app.
+  /// Set this to false if your app clears the code itself when backgrounded.
+  ///
+  /// Defaults to true, or to false when [obscureText] is on.
+  final bool? restoreOnResume;
+
   /// The height of each individual digit box.
   final double boxHeight;
 
@@ -144,6 +152,7 @@ class PremiumOtpInput extends StatefulWidget {
     this.isVerifying = false,
     this.controller,
     this.focusNode,
+    this.restoreOnResume,
     this.boxHeight = 64.0,
     this.spacing = 12.0,
     this.borderRadius = 16.0,
@@ -195,8 +204,11 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
 
     _focusNode.addListener(_onFocusChange);
     _controller.addListener(_onTextChange);
-    _focusKeeper = OtpFocusKeeper(focusNode: _focusNode, controller: _controller)
-      ..attach();
+    _focusKeeper = OtpFocusKeeper(
+      focusNode: _focusNode,
+      controller: _controller,
+      restoreOnResume: () => widget.restoreOnResume ?? !widget.obscureText,
+    )..attach();
 
     _bounceController = AnimationController(
       vsync: this,
@@ -256,6 +268,7 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
   void dispose() {
     _focusKeeper.detach();
     _focusNode.removeListener(_onFocusChange);
+    _controller.removeListener(_onTextChange);
     if (widget.focusNode == null) {
       _focusNode.dispose();
     }
@@ -276,6 +289,11 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
   void _onTextChange() {
     setState(() {});
   }
+
+  /// A code is being checked or has been accepted. Another one must not get in
+  /// before the caller is done with it.
+  bool get _isLocked =>
+      widget.isVerifying || widget.isSuccess;
 
   @override
   Widget build(BuildContext context) {
@@ -316,7 +334,9 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
 
     Widget content = GestureDetector(
       onTap: () {
-        if (!widget.isSuccess) _focusKeeper.openKeyboard();
+        if (!_isLocked) {
+          _focusKeeper.openKeyboard();
+        }
       },
       behavior: HitTestBehavior.opaque,
       child: Stack(
@@ -336,6 +356,11 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
                   inputFormatters: const [OtpDigitsFormatter()],
                   showCursor: false,
                   enableInteractiveSelection: false,
+                  readOnly: _isLocked,
+                  obscureText: widget.obscureText,
+                  enableSuggestions: false,
+                  autocorrect: false,
+                  enableIMEPersonalizedLearning: false,
                   decoration: const InputDecoration(
                     counterText: '',
                     border: InputBorder.none,
@@ -344,7 +369,7 @@ class _PremiumOtpInputState extends State<PremiumOtpInput>
                   ),
                   onChanged: (val) {
                     widget.onChanged?.call(val);
-                    if (val.length == widget.length) {
+                    if (val.length == widget.length && !_isLocked) {
                       widget.onCompleted?.call(val);
                     }
                   },

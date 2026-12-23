@@ -19,10 +19,20 @@ import 'package:flutter/widgets.dart';
 /// The keeper snapshots the value on the way out, puts it back on the way in,
 /// and rebuilds the input connection so the keyboard reopens on tap.
 class OtpFocusKeeper with WidgetsBindingObserver {
-  OtpFocusKeeper({required this.focusNode, required this.controller});
+  OtpFocusKeeper({
+    required this.focusNode,
+    required this.controller,
+    required this.restoreOnResume,
+  });
 
   final FocusNode focusNode;
   final TextEditingController controller;
+
+  /// Whether a value wiped in the background may be put back.
+  ///
+  /// Nothing tells autofill's wipe from an app clearing a PIN on purpose, so
+  /// the owner decides. Read each time, so a rebuild can change the answer.
+  final bool Function() restoreOnResume;
 
   /// Value captured the last time the app left the foreground.
   String? _savedValue;
@@ -85,7 +95,7 @@ class OtpFocusKeeper with WidgetsBindingObserver {
       case AppLifecycleState.paused:
         if (!_away) {
           _away = true;
-          _savedValue = controller.text;
+          _savedValue = restoreOnResume() ? controller.text : null;
         }
         // `inactive` alone is a transient overlay — a notification banner or the
         // control centre — and leaves the input connection intact. Only the

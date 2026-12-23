@@ -39,6 +39,12 @@ class LightningOtpVerificationView extends StatefulWidget {
   /// Optional external focus node.
   final FocusNode? focusNode;
 
+  /// Whether digits wiped while the app was in the background are put back.
+  ///
+  /// Android autofill can empty the field during a trip to the messaging app.
+  /// Set this to false if your app clears the code itself when backgrounded.
+  final bool restoreOnResume;
+
   /// Height of a single box.
   final double boxHeight;
 
@@ -181,6 +187,7 @@ class LightningOtpVerificationView extends StatefulWidget {
     this.isVerifying = false,
     this.controller,
     this.focusNode,
+    this.restoreOnResume = true,
     this.boxHeight = 72.0,
     this.spacing = 16.0,
     this.borderRadius = 18.0,
@@ -424,6 +431,7 @@ class _LightningOtpVerificationViewState
             onChanged: widget.onChanged,
             controller: widget.controller,
             focusNode: widget.focusNode,
+            restoreOnResume: widget.restoreOnResume,
             boxHeight: widget.boxHeight,
             spacing: widget.spacing,
             borderRadius: widget.borderRadius,

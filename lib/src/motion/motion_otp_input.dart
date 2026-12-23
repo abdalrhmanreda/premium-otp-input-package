@@ -23,6 +23,12 @@ class MotionOtpInput extends StatefulWidget {
   final ValueChanged<String>? onCompleted;
   final TextEditingController? controller;
   final FocusNode? focusNode;
+
+  /// Whether digits wiped while the app was in the background are put back.
+  ///
+  /// Android autofill can empty the field during a trip to the messaging app.
+  /// Set this to false if your app clears the code itself when backgrounded.
+  final bool restoreOnResume;
   final double boxHeight;
   final double spacing;
   final double borderRadius;
@@ -50,6 +56,7 @@ class MotionOtpInput extends StatefulWidget {
     this.onCompleted,
     this.controller,
     this.focusNode,
+    this.restoreOnResume = true,
     this.boxHeight = 64.0,
     this.spacing = 12.0,
     this.borderRadius = 16.0,
@@ -89,7 +96,11 @@ class _MotionOtpInputState extends State<MotionOtpInput>
 
     _focusNode.addListener(_onFocusChange);
     _controller.addListener(_onTextChange);
-    _focusKeeper = OtpFocusKeeper(focusNode: _focusNode, controller: _controller)
+    _focusKeeper = OtpFocusKeeper(
+      focusNode: _focusNode,
+      controller: _controller,
+      restoreOnResume: () => widget.restoreOnResume,
+    )
       ..attach();
 
     _intro = AnimationController(
@@ -231,6 +242,11 @@ class _MotionOtpInputState extends State<MotionOtpInput>
       widget.showSuccessAnimation ||
       _intro.value > 0;
 
+  /// A code is being checked or has been accepted. Another one must not get in
+  /// before the caller is done with it.
+  bool get _isLocked =>
+      widget.showLoadingAnimation || widget.showSuccessAnimation;
+
   @override
   Widget build(BuildContext context) {
     final currentText = _controller.text;
@@ -239,7 +255,9 @@ class _MotionOtpInputState extends State<MotionOtpInput>
 
     return GestureDetector(
       onTap: () {
-        if (!_isCelebrating) _focusKeeper.openKeyboard();
+        if (!_isLocked && !_isCelebrating) {
+          _focusKeeper.openKeyboard();
+        }
       },
       behavior: HitTestBehavior.opaque,
       child: Stack(
@@ -259,13 +277,17 @@ class _MotionOtpInputState extends State<MotionOtpInput>
                 inputFormatters: const [OtpDigitsFormatter()],
                 showCursor: false,
                 enableInteractiveSelection: false,
+                readOnly: _isLocked,
+                enableSuggestions: false,
+                autocorrect: false,
+                enableIMEPersonalizedLearning: false,
                 decoration: const InputDecoration(
                   counterText: '',
                   border: InputBorder.none,
                 ),
                 onChanged: (val) {
                   widget.onChanged?.call(val);
-                  if (val.length == widget.length) {
+                  if (val.length == widget.length && !_isLocked) {
                     widget.onCompleted?.call(val);
                     _focusNode.unfocus();
                   }

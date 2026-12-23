@@ -40,6 +40,12 @@ class NexusOtpVerificationView extends StatefulWidget {
   /// Optional external focus node.
   final FocusNode? focusNode;
 
+  /// Whether digits wiped while the app was in the background are put back.
+  ///
+  /// Android autofill can empty the field during a trip to the messaging app.
+  /// Set this to false if your app clears the code itself when backgrounded.
+  final bool restoreOnResume;
+
   /// Height of a single node in the row.
   final double boxHeight;
 
@@ -182,6 +188,7 @@ class NexusOtpVerificationView extends StatefulWidget {
     this.isVerifying = false,
     this.controller,
     this.focusNode,
+    this.restoreOnResume = true,
     this.boxHeight = 66.0,
     this.spacing = 14.0,
     this.borderRadius = 18.0,
@@ -413,6 +420,7 @@ class _NexusOtpVerificationViewState extends State<NexusOtpVerificationView> {
             onChanged: widget.onChanged,
             controller: widget.controller,
             focusNode: widget.focusNode,
+            restoreOnResume: widget.restoreOnResume,
             boxHeight: widget.boxHeight,
             spacing: widget.spacing,
             borderRadius: widget.borderRadius,

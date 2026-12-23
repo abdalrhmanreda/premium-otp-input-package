@@ -8,3 +8,15 @@ build/
 *.iml
 example/build/
 example/.dart_tool/
+
+# Secrets and signing files
+.env*
+!.env.example
+key.properties
+*.jks
+*.keystore
+*.p8
+*.p12
+*service-account*.json
+*service_account*.json
+*.log

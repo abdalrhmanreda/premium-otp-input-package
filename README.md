@@ -69,7 +69,7 @@ A cosmic, high-end arc flow style featuring glowing slots and interactive autofi
 
 ### 4. Standard (`PremiumOtpInput`)
 The classic, highly customizable OTP input. Perfect for clean and minimal designs.
-- **Secure PIN Entry**: Supports obscuring text with custom characters (dots, stars, hearts, etc.).
+- **PIN Entry**: `obscureText` masks the digits with a custom character (dots, stars, hearts, etc.) and asks the platform for a secure text field.
 - **Custom Slot Builder**: Pass `slotBuilder` to render custom widgets inside each slot box.
 
 ### 5. Liquid (`LiquidOtpVerificationView`)
@@ -81,14 +81,19 @@ An elegant motion choreography where input boxes scatter out into an orbiting ci
 ### 7. Lightning (`LightningOtpVerificationView`)
 An electric style where every digit ignites its box with a burning outline and live discharge sparks.
 
-### 8. Custom Verification View (`CustomOtpVerificationView`)
+### 8. Slingshot (`SlingshotOtpVerificationView`)
+Every digit pulls an elastic further back, and a complete code fires it.
+- **`SlingshotStyle.key`**: Each digit cuts a notch into a key, which is then shot into a padlock with moving pins. A match opens the shackle; a wrong code jams the pins and drops the key back into the sling.
+- **`SlingshotStyle.avatar`**: Each digit opens a portal wider. A match sends the avatar through it onto a profile card; a wrong code bounces it back.
+
+### 9. Custom Verification View (`CustomOtpVerificationView`)
 A versatile container for building fully custom verification screens with custom headers, footers, slot builders, and card decorations.
 
 ---
 
 ## Features
 
-- **8 Creative Options**: `BlobOtpVerificationView`, `NexusOtpVerificationView`, `SigilOtpVerificationView`, `LiquidOtpVerificationView`, `MotionOtpVerificationView`, `LightningOtpVerificationView`, `PremiumOtpInput`, and `CustomOtpVerificationView`.
+- **9 Creative Options**: `SlingshotOtpVerificationView`, `BlobOtpVerificationView`, `NexusOtpVerificationView`, `SigilOtpVerificationView`, `LiquidOtpVerificationView`, `MotionOtpVerificationView`, `LightningOtpVerificationView`, `PremiumOtpInput`, and `CustomOtpVerificationView`.
 - **Full Custom Widget Builders**: Pass `slotBuilder`, `headerBuilder`, `footerBuilder`, or `resendButtonBuilder` to any view widget.
 - **Font-Agnostic & Zero Hardcoded Fonts**: Fully compatible with any font family or standard Flutter `TextStyle`.
 - **Light & Dark Theme Adaptation**: Universal `isDark` support across all views with background luminance auto-detection.
@@ -180,6 +185,35 @@ CustomOtpVerificationView(
   ),
 )
 ```
+
+### 4. Slingshot Verification View
+
+```dart
+SlingshotOtpVerificationView(
+  style: SlingshotStyle.avatar, // or SlingshotStyle.key
+  length: 6,
+  controller: _controller,
+  destination: '+1 555 ••• 0142',
+  isVerifying: _isVerifying,
+  isSuccess: _isSuccess,
+  isError: _isError,
+  errorSubtitle: '2 tries left',
+  // Only used by SlingshotStyle.avatar.
+  avatar: Image.network(user.photoUrl, fit: BoxFit.cover),
+  profile: SlingshotProfile(name: user.name, handle: user.handle),
+  onCompleted: _verify,
+)
+```
+
+The digits stay in the field after an error. Clear the controller when you are ready for another attempt, about two seconds after setting `isError`.
+
+---
+
+## Security Notes
+
+- **While `isVerifying` or `isSuccess` is true** the field is read-only and `onCompleted` is not called again, so one code means one request. Set `isVerifying` as soon as `onCompleted` fires.
+- **Returning from the background** restores digits that Android autofill wiped. If your app clears the code itself when backgrounded, pass `restoreOnResume: false`. `PremiumOtpInput` does this by default when `obscureText` is on.
+- **Limits belong on your server.** The resend countdown is only visual: enforce code expiry, attempt limits and resend limits in your backend.
 
 ---
 
